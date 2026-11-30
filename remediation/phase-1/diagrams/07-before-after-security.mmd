@@ -1,0 +1,25 @@
+flowchart LR
+  subgraph Before["Before Phase 1 (Audit Baseline)"]
+    B1["Upload: verifySignature() commented out"]
+    B2["Auth: 5-min replayable sigs + /api/auth/me enum"]
+    B3["Contract: updateProfile() kept isVerified=true"]
+    B4["Frontend: setTimeout mocks + fake isVerified=true"]
+    B5["RateLimit: x-forwarded-for spoofable + unbounded Map"]
+    B6["Deps: next@16.2.10 Critical CVE"]
+  end
+
+  subgraph After["After Phase 1 Remediation"]
+    A1["Upload: SIWE HttpOnly session + atomic SQLite/Pinata 409"]
+    A2["Auth: EIP-4361 SIWE + atomic single-use nonces + CSRF"]
+    A3["Contract: verifiedProfileHash binding + VerificationInvalidated"]
+    A4["Frontend: Real wagmi simulate/write/wait + SHA-256 integrity"]
+    A5["RateLimit: Trusted-proxy IP + bounded atomic store + fail-closed"]
+    A6["Deps: next@16.4.6 + zod@4.6.7 (0 Crit/0 High prod)"]
+  end
+
+  B1 --> A1
+  B2 --> A2
+  B3 --> A3
+  B4 --> A4
+  B5 --> A5
+  B6 --> A6

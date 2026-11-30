@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360">
+  <rect width="800" height="360" rx="16" fill="#0d1117"/>
+  <text x="36" y="46" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">CredChain Audit — Issue Severity Distribution (Total: 22)</text>
+  <text x="36" y="70" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="13">Deduplicated, evidence-confirmed findings at commit 1b945f7</text>
+  
+    <text x="36" y="125" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">Critical</text>
+    <rect x="170" y="105" width="480" height="28" rx="6" fill="#1e293b"/>
+    <rect x="170" y="105" width="240" height="28" rx="6" fill="#ef4444"/>
+    <text x="670" y="125" fill="#f8fafc" font-family="Consolas, monospace" font-size="15" font-weight="700">5 (23%)</text>
+    <text x="36" y="171" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">High</text>
+    <rect x="170" y="151" width="480" height="28" rx="6" fill="#1e293b"/>
+    <rect x="170" y="151" width="480" height="28" rx="6" fill="#f97316"/>
+    <text x="670" y="171" fill="#f8fafc" font-family="Consolas, monospace" font-size="15" font-weight="700">10 (45%)</text>
+    <text x="36" y="217" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">Medium</text>
+    <rect x="170" y="197" width="480" height="28" rx="6" fill="#1e293b"/>
+    <rect x="170" y="197" width="288" height="28" rx="6" fill="#eab308"/>
+    <text x="670" y="217" fill="#f8fafc" font-family="Consolas, monospace" font-size="15" font-weight="700">6 (27%)</text>
+    <text x="36" y="263" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">Low</text>
+    <rect x="170" y="243" width="480" height="28" rx="6" fill="#1e293b"/>
+    
+    <text x="670" y="263" fill="#f8fafc" font-family="Consolas, monospace" font-size="15" font-weight="700">0 (0%)</text>
+    <text x="36" y="309" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">Informational</text>
+    <rect x="170" y="289" width="480" height="28" rx="6" fill="#1e293b"/>
+    <rect x="170" y="289" width="48" height="28" rx="6" fill="#64748b"/>
+    <text x="670" y="309" fill="#f8fafc" font-family="Consolas, monospace" font-size="15" font-weight="700">1 (5%)</text>
+</svg>

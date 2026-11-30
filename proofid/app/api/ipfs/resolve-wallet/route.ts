@@ -1,76 +1,72 @@
 import { NextResponse } from "next/server";
-import { rateLimit } from "@/utils/rate-limit";
+import { jsonError } from "@/lib/server/csrf";
+import { getLocalProfileByWallet, isLocalDbAllowed } from "@/lib/server/store";
+import { buildRateLimitHeaders, buildRateLimitKey, rateLimit } from "@/utils/rate-limit";
 import { validateZod, walletAddressSchema } from "@/utils/validation";
 
 export async function GET(request: Request) {
+  const rl = await rateLimit(buildRateLimitKey(request, "ipfs-resolve-wallet"), "read");
+  const rlHeaders = buildRateLimitHeaders(rl);
+  if (!rl.success) {
+    return jsonError("Too many requests", 429, rlHeaders);
+  }
+
+  const { searchParams } = new URL(request.url);
+  const rawWallet = searchParams.get("walletAddress");
+  if (!rawWallet) {
+    return jsonError("Missing walletAddress parameter", 400, rlHeaders);
+  }
+
+  let walletAddress: string;
   try {
-    const ip = request.headers.get("x-forwarded-for") || "unknown";
-    const { success, limit, remaining, resetTime } = await rateLimit(`ipfs-resolve-wallet-${ip}`, "read");
-    const rlHeaders = {
-      "X-RateLimit-Limit": String(limit ?? 100),
-      "X-RateLimit-Remaining": String(remaining ?? 0),
-      "Retry-After": String(Math.max(0, Math.ceil(((resetTime ?? Date.now()) - Date.now()) / 1000))),
-    };
+    walletAddress = validateZod(walletAddressSchema, rawWallet).toLowerCase();
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Invalid wallet address";
+    return jsonError(msg, 400, rlHeaders);
+  }
 
-    if (!success) {
-      return new NextResponse("Too many requests", { status: 429, headers: rlHeaders });
+  const pinataJwt = process.env.PINATA_JWT;
+  if (!pinataJwt) {
+    if (!isLocalDbAllowed()) {
+      return jsonError("Storage service not configured for production", 503, rlHeaders);
     }
-
-    const { searchParams } = new URL(request.url);
-    const rawWallet = searchParams.get("walletAddress");
-
-    if (!rawWallet) {
-      return new NextResponse("Missing walletAddress parameter", { status: 400, headers: rlHeaders });
+    const match = getLocalProfileByWallet(walletAddress);
+    if (!match) {
+      return jsonError("Profile not found for wallet", 404, rlHeaders);
     }
+    return NextResponse.json(
+      { cid: match.cid, username: match.username },
+      { headers: rlHeaders }
+    );
+  }
 
-    let walletAddress: string;
-    try {
-      walletAddress = validateZod(walletAddressSchema, rawWallet);
-    } catch (err: any) {
-      return new NextResponse(err.message, { status: 400, headers: rlHeaders });
-    }
-
-    const pinataJwt = process.env.PINATA_JWT;
-    if (!pinataJwt) {
-      const { readMockDb } = await import("@/lib/ipfs/mock-helper");
-      const db = readMockDb();
-      const match = db.find((x) => x.walletAddress.toLowerCase() === walletAddress.toLowerCase());
-      if (!match) {
-        return new NextResponse("Profile not found for wallet", { status: 404, headers: rlHeaders });
-      }
-      return NextResponse.json({
-        cid: match.cid,
-        username: match.username,
-      }, { headers: rlHeaders });
-    }
-
-    // Query Pinata list API
-    const query = `status=pinned&metadata[keyvalues]={"walletAddress":{"value":"${walletAddress.toLowerCase()}","op":"eq"}}`;
+  try {
+    const query = `status=pinned&metadata[keyvalues]=${encodeURIComponent(
+      JSON.stringify({ walletAddress: { value: walletAddress, op: "eq" } })
+    )}`;
     const res = await fetch(`https://api.pinata.cloud/data/pinList?${query}`, {
-      headers: {
-        Authorization: `Bearer ${pinataJwt}`,
-      },
+      headers: { Authorization: `Bearer ${pinataJwt}` },
+      cache: "no-store",
     });
 
     if (!res.ok) {
-      return new NextResponse("Failed to query Pinata", { status: res.status, headers: rlHeaders });
+      return jsonError("Failed to query IPFS metadata", 502, rlHeaders);
     }
 
     const data = await res.json();
     if (!data.rows || data.rows.length === 0) {
-      return new NextResponse("Profile not found for wallet", { status: 404, headers: rlHeaders });
+      return jsonError("Profile not found for wallet", 404, rlHeaders);
     }
 
-    // Get the latest pin
     const pin = data.rows[0];
-    const cid = pin.ipfs_pin_hash;
-    const username = pin.metadata?.keyvalues?.username || "";
-
-    return NextResponse.json({
-      cid,
-      username,
-    }, { headers: rlHeaders });
-  } catch (error: any) {
-    return new NextResponse(error.message || "Internal Server Error", { status: 500 });
+    return NextResponse.json(
+      {
+        cid: pin.ipfs_pin_hash,
+        username: pin.metadata?.keyvalues?.username || "",
+      },
+      { headers: rlHeaders }
+    );
+  } catch {
+    return jsonError("Internal server error", 500, rlHeaders);
   }
 }

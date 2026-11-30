@@ -1,0 +1,10 @@
+# Phase 1 Implementation Report
+
+Phase 1 addressed all critical and high-severity security and functional integrity defects identified in the baseline audit (`1b945f7f5be8737bc0cda029b7943337ac7344a2`) without altering the overall UI design or prematurely implementing Phase 2 features (W3C VCs, multi-university governance, ZKP, full DB migration).
+
+## Summary of Implemented Changes
+1. **Smart Contract (`SC-001`):** Bound verification in `ProofIDRegistry.sol` to `verifiedProfileHash`, invalidated prior verification on `updateProfile()`, emitted `VerificationInvalidated`, added `isProfileVerified()` and `getVerifiedProfileHash()` getters, and replaced the obsolete test with 1,000-iteration seeded invariant tests.
+2. **SIWE & Session Architecture (`SEC-002`, `SEC-005`, `FUNC-002`):** Implemented EIP-4361 SIWE authentication across `/api/auth/nonce`, `/api/auth/verify`, `/api/auth/me`, and `/api/auth/logout` backed by atomic `node:sqlite` nonce/session storage, `HttpOnly` cookies, CSRF origin validation, contract-owner admin reconciliation, and fixed the `/admin` auth guard race.
+3. **Upload & Storage Security (`SEC-001`):** Restored authentication on `POST /api/ipfs/upload` by deriving `walletAddress` exclusively from the verified SIWE session, enforcing cross-wallet `403` and atomic username ownership `409` checks.
+4. **Genuine Blockchain Execution & Honest Verification (`FUNC-001`):** Replaced all `setTimeout` transaction mocks with `wagmi`/`viem` `simulateContract` + `writeContractAsync` + `useWaitForTransactionReceipt` + `queryClient.invalidateQueries()`. Removed fabricated `isVerified: true` and `isHashVerified: true` fallbacks, implemented deterministic `canonicalizeProfileData()`, and added honest verification states (`Registry Approved`, `Not Verified`, `Integrity Failed`, `Verification Unavailable`, `Profile Not Found`).
+5. **Rate Limiting & Dependencies (`SEC-003`, `SEC-004`):** Ignored untrusted `x-forwarded-for` headers, added bounded atomic SQLite rate limits with production fail-closed behavior, and upgraded `next@16.4.6` and `zod@4.6.7`.

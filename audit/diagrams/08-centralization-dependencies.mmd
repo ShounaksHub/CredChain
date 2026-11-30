@@ -1,0 +1,12 @@
+flowchart TD
+  App["CredChain / ProofID Availability & Trust"]
+  App --> FE["Centralized Next.js Frontend (Vercel)"]
+  App --> BE["Centralized Next.js API Routes"]
+  App --> Store["Centralized Off-Chain Storage & Username Index (mock-db.json / Pinata API)"]
+  App --> Owner["Single Centralized EOA Owner Key (ProofIDRegistry.owner)"]
+  App --> RPC["Hardcoded Third-Party RPCs (Alchemy demo / PublicNode / Amoy)"]
+
+  FE -. "If down: No UI or /u/[username] links" .-> Fail1["Total Service Outage"]
+  BE -. "If down: No uploads, no username resolution, no admin list" .-> Fail1
+  Store -. "If wiped: Profiles vanish (Portability Test FAIL)" .-> Fail2["Data Loss"]
+  Owner -. "If compromised or renounced: Fake verifications or permanent bricking" .-> Fail3["Trust Collapse"]

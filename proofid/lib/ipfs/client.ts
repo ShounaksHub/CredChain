@@ -1,37 +1,68 @@
 import type { Hex } from "viem";
+import type { OffChainProfileData } from "@/types/contracts";
 
-export async function generateProfileHash(data: any): Promise<Hex> {
+/**
+ * Produces a deterministic, canonical JSON representation of a student's
+ * off-chain profile so identical logical profiles always yield the exact
+ * same SHA-256 commitment regardless of input key ordering or whitespace.
+ */
+export function canonicalizeProfileData(data: Partial<OffChainProfileData> & Record<string, any>): string {
   const socialsData = data.socials || data.socialLinks || {};
-  const github = (socialsData.github || data.github || "").trim();
-  const linkedin = (socialsData.linkedin || data.linkedin || "").trim();
-  const portfolio = (socialsData.portfolio || data.portfolio || "").trim();
+  const github = String(socialsData.github || data.github || "").trim();
+  const linkedin = String(socialsData.linkedin || data.linkedin || "").trim();
+  const portfolio = String(socialsData.portfolio || data.portfolio || "").trim();
 
+  const skills = [...(Array.isArray(data.skills) ? data.skills : [])]
+    .map((s) => String(s).trim())
+    .filter(Boolean)
+    .sort();
+
+  const achievements = (Array.isArray(data.achievements) ? data.achievements : [])
+    .map((a: any) => ({
+      date: String(a?.date || "").trim(),
+      issuer: String(a?.issuer || "").trim(),
+      title: String(a?.title || "").trim(),
+    }))
+    .filter((a) => a.title.length > 0)
+    .sort((a, b) =>
+      `${a.title}|${a.issuer}|${a.date}`.localeCompare(`${b.title}|${b.issuer}|${b.date}`)
+    );
+
+  const projects = (Array.isArray(data.projects) ? data.projects : [])
+    .map((p: any) => ({
+      description: String(p?.description || "").trim(),
+      tags: [...(Array.isArray(p?.tags) ? p.tags : [])]
+        .map((t) => String(t).trim())
+        .filter(Boolean)
+        .sort(),
+      title: String(p?.title || "").trim(),
+    }))
+    .filter((p) => p.title.length > 0)
+    .sort((a, b) => `${a.title}|${a.description}`.localeCompare(`${b.title}|${b.description}`));
+
+  // Keys are strictly ordered alphabetically at every level
   const canonical = {
-    username: (data.username || "").trim().toLowerCase(),
-    fullName: (data.fullName || "").trim(),
-    university: (data.university || "").trim(),
-    department: (data.department || "").trim(),
-    graduationYear: String(data.graduationYear || "").trim(),
-    bio: (data.bio || "").trim(),
-    skills: [...(data.skills || [])].sort(),
-    achievements: (data.achievements || []).map((a: any) => ({
-      title: (a.title || "").trim(),
-      issuer: (a.issuer || "").trim(),
-      date: (a.date || "").trim(),
-    })),
-    projects: (data.projects || []).map((p: any) => ({
-      title: (p.title || "").trim(),
-      description: (p.description || "").trim(),
-      tags: [...(p.tags || [])].sort(),
-    })),
+    achievements,
+    bio: String(data.bio || "").trim(),
+    department: String(data.department || "").trim(),
+    fullName: String(data.fullName || "").trim(),
+    graduationYear: String(data.graduationYear ?? "").trim(),
+    projects,
+    skills,
     socials: {
       github,
       linkedin,
       portfolio,
     },
+    university: String(data.university || "").trim(),
+    username: String(data.username || "").trim().toLowerCase(),
   };
 
-  const json = JSON.stringify(canonical);
+  return JSON.stringify(canonical);
+}
+
+export async function generateProfileHash(data: Partial<OffChainProfileData> & Record<string, any>): Promise<Hex> {
+  const json = canonicalizeProfileData(data);
   const encoded = new TextEncoder().encode(json);
   const hashBuffer = await crypto.subtle.digest("SHA-256", encoded);
   const hashArray = new Uint8Array(hashBuffer);
@@ -43,111 +74,70 @@ export async function generateProfileHash(data: any): Promise<Hex> {
 }
 
 export async function verifyProfileIntegrity(
-  profileData: any,
-  expectedHash: Hex
+  profileData: Partial<OffChainProfileData> & Record<string, any>,
+  expectedHash?: Hex | null
 ): Promise<boolean> {
+  if (!profileData || !expectedHash) return false;
+  if (/^0x0+$/.test(expectedHash)) return false;
   try {
     const computed = await generateProfileHash(profileData);
     return computed.toLowerCase() === expectedHash.toLowerCase();
-  } catch (err) {
-    console.error("Verification failed:", err);
+  } catch {
     return false;
   }
 }
 
 export async function uploadProfileToIPFS(
-  walletAddress: string,
-  data: any,
-  signature: string,
-  timestamp: number
+  data: OffChainProfileData
 ): Promise<{ cid: string; hash: Hex }> {
+  const hash = await generateProfileHash(data);
   const response = await fetch("/api/ipfs/upload", {
     method: "POST",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      "x-signature": signature,
-      "x-timestamp": timestamp.toString(),
     },
-    body: JSON.stringify({ walletAddress, profile: data }),
+    body: JSON.stringify({ profile: data }),
   });
 
   if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(errText || "Failed to upload profile to IPFS");
+    let errMessage = "Failed to upload profile";
+    try {
+      const errJson = await response.json();
+      if (errJson?.error) errMessage = errJson.error;
+    } catch {
+      const errText = await response.text();
+      if (errText) errMessage = errText;
+    }
+    throw new Error(errMessage);
   }
 
   const result = await response.json();
-
-  // HACKATHON FALLBACK: Persist to localStorage so data survives Vercel serverless lambda cold starts
-  if (typeof window !== "undefined") {
-    try {
-      localStorage.setItem(`mock_profile_${walletAddress.toLowerCase()}`, JSON.stringify(data));
-      if (data.username) {
-        localStorage.setItem(`mock_username_${data.username.toLowerCase()}`, JSON.stringify({ cid: result.cid, walletAddress: walletAddress.toLowerCase() }));
-      }
-      localStorage.setItem(`mock_cid_${result.cid}`, JSON.stringify(data));
-    } catch (e) {
-      console.warn("Failed to save mock to localStorage", e);
-    }
-  }
-
-  return result;
+  return { cid: result.cid, hash };
 }
 
 export async function fetchProfileFromIPFS(
   identifier: string
-): Promise<{ profile: any; cid: string; walletAddress?: string }> {
+): Promise<{ profile: OffChainProfileData; cid: string; walletAddress?: string }> {
   let cid = "";
   let walletAddress: string | undefined;
 
-  // HACKATHON FALLBACK: Check localStorage first in case Vercel lambdas wiped the mock DB
-  if (typeof window !== "undefined") {
-    try {
-      let localData = null;
-      if (identifier.startsWith("0x") && identifier.length === 42) {
-        localData = localStorage.getItem(`mock_profile_${identifier.toLowerCase()}`);
-        if (localData) {
-          cid = `QmMockLocal${Date.now()}`;
-          walletAddress = identifier.toLowerCase();
-        }
-      } else if (!identifier.match(/^(Qm[1-9A-HJ-NP-Za-km-z]{44}|bafy[a-z0-9]{55})$/)) {
-        const usernameMap = localStorage.getItem(`mock_username_${identifier.toLowerCase()}`);
-        if (usernameMap) {
-          const mapData = JSON.parse(usernameMap);
-          cid = mapData.cid;
-          walletAddress = mapData.walletAddress;
-          localData = localStorage.getItem(`mock_profile_${walletAddress}`);
-        }
-      } else {
-        localData = localStorage.getItem(`mock_cid_${identifier}`);
-        if (localData) cid = identifier;
-      }
-
-      if (localData) {
-        return { profile: JSON.parse(localData), cid, walletAddress };
-      }
-    } catch (e) {
-      console.warn("Failed to read from localStorage", e);
-    }
-  }
-
-  // 1. Check if identifier is a wallet address (starts with 0x)
   if (identifier.startsWith("0x") && identifier.length === 42) {
-    const res = await fetch(`/api/ipfs/resolve-wallet?walletAddress=${identifier.toLowerCase()}`);
+    const res = await fetch(`/api/ipfs/resolve-wallet?walletAddress=${identifier.toLowerCase()}`, {
+      cache: "no-store",
+    });
     if (!res.ok) {
       throw new Error(`Profile not found for wallet: ${identifier}`);
     }
     const data = await res.json();
     cid = data.cid;
-    walletAddress = identifier;
-  }
-  // 2. Check if identifier is a CID (typically Qm... or ba...)
-  else if (identifier.match(/^(Qm[1-9A-HJ-NP-Za-km-z]{44}|bafy[a-z0-9]{55})$/)) {
+    walletAddress = identifier.toLowerCase();
+  } else if (identifier.match(/^(Qm[1-9A-HJ-NP-Za-km-z]{44}|bafy[a-z0-9]{55})$/)) {
     cid = identifier;
-  }
-  // 3. Otherwise, treat as username
-  else {
-    const res = await fetch(`/api/ipfs/resolve-username?username=${identifier.toLowerCase()}`);
+  } else {
+    const res = await fetch(`/api/ipfs/resolve-username?username=${encodeURIComponent(identifier.toLowerCase())}`, {
+      cache: "no-store",
+    });
     if (!res.ok) {
       throw new Error(`Profile not found for username: ${identifier}`);
     }
@@ -160,9 +150,11 @@ export async function fetchProfileFromIPFS(
     throw new Error("Could not resolve CID for profile");
   }
 
-  const fetchRes = await fetch(`/api/ipfs/cat?cid=${cid}`);
+  const fetchRes = await fetch(`/api/ipfs/cat?cid=${encodeURIComponent(cid)}`, {
+    cache: "no-store",
+  });
   if (!fetchRes.ok) {
-    throw new Error("Failed to fetch JSON content from IPFS");
+    throw new Error("Failed to fetch profile content from storage");
   }
 
   const profile = await fetchRes.json();

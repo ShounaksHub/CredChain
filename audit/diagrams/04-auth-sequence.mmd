@@ -1,0 +1,25 @@
+sequenceDiagram
+  participant User as Client / Attacker
+  participant UI as Next.js UI (/admin, /create-profile)
+  participant Auth as GET /api/auth/me
+  participant Upload as POST /api/ipfs/upload
+  participant AdminAPI as GET /api/admin/students
+
+  Note over User,Auth: Flaw 1: Unauthenticated admin enumeration
+  User->>Auth: GET /api/auth/me?wallet=0xAdmin
+  Auth-->>User: 200 { isAdmin: true } (no signature required)
+
+  Note over User,UI: Flaw 2: /admin auth guard race condition
+  UI->>UI: Mounts with walletAddress=undefined -> isCheckingAdmin=false
+  UI->>UI: wagmi restores wallet -> redirects to /unauthorized before /api/auth/me returns
+
+  Note over User,Upload: Flaw 3: Commented-out signature verification (SEC-001)
+  User->>Upload: POST {walletAddress: victim, profile: {username: target}} + x-signature: 0xabab...
+  Note right of Upload: verifySignature() is commented out!
+  Upload-->>User: 200 { cid } (overwrites victim profile & hijacks username)
+
+  Note over User,AdminAPI: Flaw 4: Replayable signature (SEC-002)
+  User->>AdminAPI: GET with signed (wallet, timestamp)
+  AdminAPI-->>User: 200 { students }
+  User->>AdminAPI: Replay exact same signature within 5 min
+  AdminAPI-->>User: 200 { students } (no single-use nonce)

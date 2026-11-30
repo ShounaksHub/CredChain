@@ -1,0 +1,11 @@
+flowchart TD
+  Start["useProfile(wallet) / useVerification(wallet)"] --> ChainRead["Read ProofIDRegistry.getProfile(wallet)"]
+  ChainRead -->|"RPC Error"| Unavail["Verification Unavailable"]
+  ChainRead -->|"ProfileDoesNotExist"| NotFound["Profile Not Found"]
+  ChainRead -->|"On-chain Profile Loaded"| FetchOff["fetchProfileFromIPFS(wallet)"]
+  FetchOff -->|"Storage Error"| Unavail
+  FetchOff -->|"Off-chain JSON Loaded"| Canon["canonicalizeProfileData() -> SHA-256"]
+  Canon -->|"computedHash != onChain.profileHash"| IntFail["Integrity Failed"]
+  Canon -->|"computedHash == onChain.profileHash"| CheckApp{"onChain.isVerified === true?"}
+  CheckApp -->|"true"| Approved["Registry Approved"]
+  CheckApp -->|"false"| NotVer["Not Verified"]

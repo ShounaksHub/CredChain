@@ -1,0 +1,128 @@
+{
+  "timestamp": "2026-11-30T13:59:54.424Z",
+  "total": 20,
+  "passed": 20,
+  "failed": 0,
+  "results": [
+    {
+      "id": "P1-SIWE",
+      "name": "Governance SIWE authentication",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P1-REPLAY",
+      "name": "Single-use SIWE nonce replay rejected",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P1-UPLOAD",
+      "name": "Unauthenticated IPFS upload rejected",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P1-CSRF",
+      "name": "Cross-origin CSRF mutation rejected",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-GOV-RBAC",
+      "name": "Non-governance wallet blocked from registering institutions",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-INST-REG",
+      "name": "Governance registered MIT and Stanford (on-chain + DB)",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-KEYS-ISSUERS",
+      "name": "MIT & Stanford keys and issuers authorized",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-GOV-NO-ISSUE",
+      "name": "Governance blocked from issuing credentials for MIT",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-STUDENT-NO-ISSUE",
+      "name": "Student blocked from self-issuing credential",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-CROSS-INST",
+      "name": "Stanford issuer blocked from issuing for MIT",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-ISSUE-ANCHOR",
+      "name": "Credential signed & anchored on-chain with zero PII",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-CLI-VERIFY",
+      "name": "Standalone offline CLI verifier passes",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-WALLET-FREE-VERIFY",
+      "name": "Wallet-free verification via share link and uploaded VC file",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-PLAYWRIGHT-VERIFY",
+      "name": "Playwright wallet-free verification UI & legacy separation",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-TAMPER",
+      "name": "Tampered VC payload rejected as INVALID_SIGNATURE",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-ALG-NONE",
+      "name": "alg:none downgrade attack rejected",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-SUSPEND-REINSTATE",
+      "name": "Credential suspension and reinstatement reflected on-chain",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-REPLACE",
+      "name": "Replaced credential marked SUPERSEDED and replacement VALID",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-REVOKE",
+      "name": "Revoked credential permanently returns REVOKED",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": "P2-LEGACY-ISOLATION",
+      "name": "Legacy profile endpoint returns LEGACY_UNVERIFIED_OR_SELF_REPORTED",
+      "passed": true,
+      "details": ""
+    }
+  ]
+}

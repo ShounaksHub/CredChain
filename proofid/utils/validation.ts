@@ -52,7 +52,7 @@ export const profileSchema = z.object({
   fullName: z.string().min(1, "Full name is required").max(100, "Full name is too long").trim(),
   university: z.string().min(1, "University is required").max(100, "University is too long").trim(),
   department: z.string().min(1, "Department is required").max(100, "Department is too long").trim(),
-  graduationYear: z.coerce.number().int().min(1950).max(2100),
+  graduationYear: z.coerce.number().int().min(2000, "Graduation year must be >= 2000").max(2100, "Graduation year must be <= 2100"),
   bio: z.string().max(500, "Bio is too long").trim().optional().default(""),
   skills: z.array(z.string().min(1).max(50).trim()).max(50, "Too many skills").default([]),
   achievements: z.array(achievementSchema).max(20, "Too many achievements").default([]),

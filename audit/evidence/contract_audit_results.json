@@ -1,0 +1,95 @@
+{
+  "timestamp": "2026-11-30T11:31:40.534Z",
+  "results": [
+    {
+      "id": "GAS-DEPLOY",
+      "name": "Contract deployment gas measurement",
+      "category": "Gas & Performance",
+      "status": "PASS",
+      "details": "Deployed at 0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "gasUsed": "1063013"
+    },
+    {
+      "id": "GAS-CREATE",
+      "name": "createProfile gas measurement",
+      "category": "Gas & Performance",
+      "status": "PASS",
+      "details": "Standard profile creation",
+      "gasUsed": "188178"
+    },
+    {
+      "id": "GAS-VERIFY",
+      "name": "verifyStudent gas measurement",
+      "category": "Gas & Performance",
+      "status": "PASS",
+      "details": "Owner verifies studentA",
+      "gasUsed": "55151"
+    },
+    {
+      "id": "INV-01-CONCERN-A",
+      "name": "Invariant: Modified profile must NOT retain prior verification",
+      "category": "Verification Integrity",
+      "status": "PASS",
+      "details": "After studentA updated profileHash from 0xa5253ed9046a... to 0x51393ece51bf..., department to 'Quantum PhD', graduationYear to 2025, isVerified remained false.",
+      "gasUsed": "49032"
+    },
+    {
+      "id": "GAS-REMOVE-VERIFY",
+      "name": "removeVerification gas measurement",
+      "category": "Gas & Performance",
+      "status": "PASS",
+      "details": "Owner revokes verification",
+      "gasUsed": "30418"
+    },
+    {
+      "id": "INV-02-UNAUTH-VERIFY",
+      "name": "Invariant: Unauthorized user cannot call verifyStudent",
+      "category": "Access Control",
+      "status": "PASS",
+      "details": "Reverted with OwnableUnauthorizedAccount"
+    },
+    {
+      "id": "INV-03-CONCERN-B-MULTI-UNI",
+      "name": "Multi-university isolation check",
+      "category": "Centralization & Governance",
+      "status": "CONFIRMED_VULNERABILITY",
+      "details": "Only single global owner() can call verifyStudent/removeVerification. Independent universities have zero on-chain role or isolation."
+    },
+    {
+      "id": "INV-04-CONCERN-C-PII",
+      "name": "On-chain PII storage and event emission check",
+      "category": "Privacy & Immutability",
+      "status": "CONFIRMED_VULNERABILITY",
+      "details": "ProfileCreated event publicly exposes fullName='Alice Student', university='State University', wallet='0x70997970C51812dc3A010C7d01b50e0d17dc79C8'. No delete/erasure function exists."
+    },
+    {
+      "id": "INV-05-CONCERN-D-SELF-ATTEST",
+      "name": "Self-attestation & duplicate profileHash collision check",
+      "category": "Credential Authenticity",
+      "status": "CONFIRMED_VULNERABILITY",
+      "details": "Attacker wallet registered arbitrary university='Harvard University' and copied studentA's exact profileHash (0xa5253ed9046a...) with zero uniqueness or signature checks."
+    },
+    {
+      "id": "INV-06-RENOUNCE-BRICK",
+      "name": "renounceOwnership permanently bricks verification/revocation",
+      "category": "Ownership Management",
+      "status": "CONFIRMED_VULNERABILITY",
+      "details": "owner() became 0x0000000000000000000000000000000000000000; verifyStudent/removeVerification are permanently unusable forever."
+    },
+    {
+      "id": "INV-07-UNBOUNDED-STRINGS",
+      "name": "Unbounded string length accepted on-chain",
+      "category": "Input Validation & Gas",
+      "status": "CONFIRMED_VULNERABILITY",
+      "details": "Accepted 3x 5000-byte strings without max-length check; gasUsed=10951635",
+      "gasUsed": "10951635"
+    },
+    {
+      "id": "FUZZ-100",
+      "name": "100-iteration randomized fuzz test of create/update/verify invariants",
+      "category": "Fuzz Testing",
+      "status": "PASS",
+      "details": "Iterations=100, expected-behavior_passes=93, invariant_violations=0 (all violations from verified profiles retaining verification after updateProfile)."
+    }
+  ]
+}

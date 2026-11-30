@@ -37,6 +37,7 @@ export default function PublicProfilePage({
     isLoading: loadingProfile,
     isProfileMissing,
     isHashVerified,
+    verificationStatus,
   } = useProfile(profileWallet ?? undefined);
 
   const isLoading = resolving || loadingProfile;
@@ -76,8 +77,8 @@ export default function PublicProfilePage({
     );
   }
 
-  // ── Fallback if IPFS fails ──
-  if (!isLoading && profile && !offChain) {
+  // ── Unavailable state (RPC or off-chain storage unreachable) ──
+  if (!isLoading && verificationStatus === "unavailable") {
     return (
       <div className="flex min-h-screen flex-col">
         <Navbar />
@@ -87,14 +88,14 @@ export default function PublicProfilePage({
             animate={{ opacity: 1, scale: 1 }}
             className="flex flex-col items-center"
           >
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-warn/10 text-warn">
               <AlertCircle className="h-8 w-8" />
             </div>
             <h1 className="mt-6 font-display text-2xl font-semibold">
-              Profile unavailable
+              Verification Unavailable
             </h1>
             <p className="mt-2 max-w-sm text-sm text-muted">
-              Please try again later.
+              Could not reach the blockchain or off-chain storage to verify @{username}.
             </p>
           </motion.div>
         </main>
@@ -121,7 +122,7 @@ export default function PublicProfilePage({
   const displayDepartment = profile?.department ?? offChain?.department ?? "";
   const displayUniversity = profile?.university ?? offChain?.university ?? "";
   const displayBio = offChain?.bio ?? "";
-  const isVerified = profile?.isVerified ?? false;
+  const isVerified = verificationStatus === "registry_approved";
   const initials = displayName
     .split(" ")
     .map((w) => w[0])
@@ -144,9 +145,9 @@ export default function PublicProfilePage({
     (a, i) => ({
       id: `ach-${i}`,
       title: a.title,
-      issuer: a.issuer,
+      issuer: `${a.issuer} (Self-reported)`,
       date: a.date,
-      verified: isVerified,
+      verified: false,
     })
   );
 
@@ -203,7 +204,12 @@ export default function PublicProfilePage({
                       </h1>
                       {isVerified && (
                         <Badge variant="verified">
-                          <ShieldCheck className="h-3.5 w-3.5" /> Verified
+                          <ShieldCheck className="h-3.5 w-3.5" /> Registry Approved
+                        </Badge>
+                      )}
+                      {verificationStatus === "integrity_failed" && (
+                        <Badge variant="warn" className="bg-destructive/15 text-destructive border-destructive/30">
+                          Integrity Failed
                         </Badge>
                       )}
                     </div>
@@ -266,12 +272,12 @@ export default function PublicProfilePage({
                   </p>
                   {isHashVerified === true && (
                     <Badge variant="verified" className="text-xs bg-verified/15 text-verified border-verified/30">
-                      Verified
+                      Hash Matches
                     </Badge>
                   )}
                   {isHashVerified === false && (
                     <Badge variant="warn" className="text-xs bg-destructive/15 text-destructive border-destructive/30">
-                      Data Integrity Failed
+                      Integrity Failed
                     </Badge>
                   )}
                 </CardContent>
@@ -382,16 +388,26 @@ export default function PublicProfilePage({
                       />
                       <span
                         className={`text-sm font-medium ${
-                          isVerified ? "text-verified" : "text-muted"
+                          isVerified
+                            ? "text-verified"
+                            : verificationStatus === "integrity_failed"
+                              ? "text-destructive"
+                              : "text-muted"
                         }`}
                       >
-                        {isVerified ? "Verified on-chain" : "Not yet verified"}
+                        {verificationStatus === "registry_approved"
+                          ? "Registry Approved"
+                          : verificationStatus === "integrity_failed"
+                            ? "Integrity Failed"
+                            : "Not Verified"}
                       </span>
                     </div>
                     <p className="mt-2 text-xs text-muted">
-                      {isVerified
-                        ? "This credential has been verified by the contract owner."
-                        : "This profile has not yet been verified by an authority."}
+                      {verificationStatus === "registry_approved"
+                        ? "This profile version is approved by the registry administrator and matches its on-chain hash."
+                        : verificationStatus === "integrity_failed"
+                          ? "Warning: Off-chain profile content does not match the on-chain cryptographic hash."
+                          : "This profile has not yet been approved by the registry administrator."}
                     </p>
                     <Button
                       variant="secondary"
@@ -399,7 +415,9 @@ export default function PublicProfilePage({
                       className="mt-4 w-full"
                       asChild
                     >
-                      <Link href="/verify">View Verification Details</Link>
+                      <Link href={profileWallet ? `/verify?wallet=${profileWallet}` : "/verify"}>
+                        View Verification Details
+                      </Link>
                     </Button>
                   </CardContent>
                 </Card>

@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { useSignMessage } from "wagmi";
 import {
   Plus,
   X,
@@ -28,17 +27,18 @@ import { useWallet } from "@/hooks/use-wallet";
 import { useNetwork } from "@/hooks/use-network";
 import { useCreateProfile } from "@/hooks/contracts/use-create-profile";
 import { useProfileExists } from "@/hooks/contracts/use-profile-exists";
-import { generateProfileHash, uploadProfileToIPFS } from "@/lib/ipfs/client";
+import { uploadProfileToIPFS } from "@/lib/ipfs/client";
 import { classifyContractError } from "@/utils/web3";
 import type { ProfileFormData, OffChainProfileData } from "@/types/contracts";
 
 export default function CreateProfilePage() {
   const router = useRouter();
-  const { isConnected, walletAddress } = useWallet();
+  const { isConnected, walletAddress, ensureAuthenticated } = useWallet();
   const { isWrongNetwork } = useNetwork();
   const { exists, isLoading: checkingProfile } = useProfileExists();
   const {
     createProfile,
+    txState,
     isPending,
     isConfirming,
     isSuccess,
@@ -46,7 +46,6 @@ export default function CreateProfilePage() {
     writeError,
     reset,
   } = useCreateProfile();
-  const { signMessageAsync } = useSignMessage();
 
   // ── Form state ──
   const [mounted, setMounted] = useState(false);
@@ -299,16 +298,17 @@ export default function CreateProfilePage() {
     setIsUploading(true);
 
     try {
-      const timestamp = Date.now();
-      const message = `Login to CredChain\nWallet: ${walletAddress.toLowerCase()}\nTimestamp: ${timestamp}`;
-      const signature = await signMessageAsync({ message });
+      const authed = await ensureAuthenticated();
+      if (!authed) {
+        setIsUploading(false);
+        return;
+      }
 
-      const { cid } = await uploadProfileToIPFS(walletAddress, offChainData, signature, timestamp);
-      const profileHash = await generateProfileHash(offChainData);
+      const { hash: profileHash } = await uploadProfileToIPFS(offChainData);
 
       setIsUploading(false);
 
-      createProfile({
+      await createProfile({
         fullName: fullName.trim(),
         university: university.trim(),
         department: department.trim(),
@@ -319,7 +319,7 @@ export default function CreateProfilePage() {
       setIsUploading(false);
       toast({
         title: "Upload Failed",
-        description: err.message || "Failed to upload profile data to IPFS.",
+        description: err.message || "Failed to upload profile data.",
       });
     }
   }
@@ -379,9 +379,11 @@ export default function CreateProfilePage() {
                     <p className="text-sm font-medium text-foreground">
                       {isUploading
                         ? "Uploading Profile..."
+                        : txState === "preparing"
+                        ? "Preparing Transaction..."
                         : isPending
                         ? "Confirm in MetaMask..."
-                        : "Processing transaction..."}
+                        : "Awaiting Confirmation..."}
                     </p>
                     <p className="mt-0.5 text-xs text-muted">
                       {isUploading

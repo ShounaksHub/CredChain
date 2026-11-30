@@ -1,0 +1,1179 @@
+{
+  "timestamp": "2026-11-30T11:03:02.959Z",
+  "functionalTests": [
+    {
+      "id": "A11Y-KBD-01",
+      "name": "Landing page keyboard Tab navigation order",
+      "status": "PASS",
+      "details": "[{\"tag\":\"A\",\"text\":\"CredChain\",\"outline\":\"auto\"},{\"tag\":\"A\",\"text\":\"Features\",\"outline\":\"auto\"},{\"tag\":\"A\",\"text\":\"How it Works\",\"outline\":\"auto\"},{\"tag\":\"A\",\"text\":\"GitHub\",\"outline\":\"auto\"},{\"tag\":\"BUTTON\",\"text\":\"Connect MetaMask\",\"outline\":\"none\"},{\"tag\":\"BUTTON\",\"text\":\"Connect MetaMask\",\"outline\":\"none\"},{\"tag\":\"A\",\"text\":\"Go to Dashboard\",\"outline\":\"none\"},{\"tag\":\"A\",\"text\":\"CredChain\",\"outline\":\"auto\"},{\"tag\":\"A\",\"text\":\"Features\",\"outline\":\"auto\"},{\"tag\":\"A\",\"text\":\"How it works\",\"outline\":\"auto\"}]"
+    },
+    {
+      "id": "FUNC-VERIFY-NO-WALLET",
+      "name": "Recruiter accessing /verify without connected wallet",
+      "status": "CONFIRMED_DEFECT",
+      "details": "Without a connected wallet or query parameter, /verify displays 'No Profile Found' / 'Connect your wallet and create a profile first.'"
+    },
+    {
+      "id": "FUNC-STUDENT-CONNECT",
+      "name": "Student connects MetaMask on / and redirects to /create-profile",
+      "status": "PASS",
+      "details": "Navigated to http://127.0.0.1:3098/create-profile"
+    },
+    {
+      "id": "FUNC-CREATE-EMPTY",
+      "name": "Empty form submission shows validation toast",
+      "status": "FAIL",
+      "details": "Validation toast visible=false"
+    },
+    {
+      "id": "FUNC-CREATE-SUBMIT",
+      "name": "Create profile submits to /api/ipfs/upload + mocked tx and redirects to /dashboard",
+      "status": "PASS",
+      "details": "Current URL=http://127.0.0.1:3098/dashboard"
+    },
+    {
+      "id": "FUNC-MOCK-AUTO-VERIFY",
+      "name": "Newly created unverified profile displays as Verified on /dashboard",
+      "status": "CONFIRMED_DEFECT",
+      "details": "useProfile() fallback fabricates isVerified: true and fake profileHash 0x123456... without any on-chain verification!"
+    },
+    {
+      "id": "FUNC-PHOTO-UPLOAD",
+      "name": "Photo upload button functionality",
+      "status": "CONFIRMED_INCOMPLETE",
+      "details": "Clicking 'Upload photo' displays 'Coming Soon' toast; feature is unimplemented."
+    },
+    {
+      "id": "FUNC-TAMPER-DETECTION",
+      "name": "Tampered off-chain profile detected by hash verification",
+      "status": "CONFIRMED_DEFECT",
+      "details": "UI displays 'Tampered MIT PhD' with green 'Verified' badge because useProfile() hardcodes isHashVerified: true and never calls verifyProfileIntegrity()."
+    },
+    {
+      "id": "FUNC-ADMIN-UNAUTH",
+      "name": "Non-admin wallet accessing /admin redirects to /unauthorized",
+      "status": "PASS",
+      "details": "Redirected to http://127.0.0.1:3098/unauthorized. Note: /unauthorized leaks instructions to edit .env.local ADMIN_WALLET=0x70997970C51812dc3A010C7d01b50e0d17dc79C8."
+    }
+  ],
+  "portabilityTest": {
+    "browserB_with_local_mock_db": {
+      "profileVisible": true,
+      "showsVerifiedBadge": true
+    },
+    "browserB_after_serverless_wipe": {
+      "profileVisible": false,
+      "showsNotFound": true
+    },
+    "browserA_before_localStorage_clear": {
+      "profileVisible": true
+    },
+    "browserA_after_localStorage_clear": {
+      "profileVisible": false,
+      "showsNotFound": true
+    }
+  },
+  "responsiveChecks": [
+    {
+      "page": "/",
+      "viewport": "mobile_360x800",
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "horizontalOverflow": false,
+      "scrollHeight": 4300,
+      "imgsMissingAlt": 0,
+      "buttonsWithoutLabel": [
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition"
+      ],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Own YourStudent Identity"
+        },
+        {
+          "tag": "H2",
+          "text": "Identity built for how students actually work"
+        },
+        {
+          "tag": "H3",
+          "text": "Verifiable by design"
+        },
+        {
+          "tag": "H3",
+          "text": "One link, every credential"
+        },
+        {
+          "tag": "H3",
+          "text": "Portable across platforms"
+        },
+        {
+          "tag": "H3",
+          "text": "You hold the record"
+        },
+        {
+          "tag": "H3",
+          "text": "Tamper-evident history"
+        },
+        {
+          "tag": "H3",
+          "text": "Wallet ready"
+        },
+        {
+          "tag": "H2",
+          "text": "From profile to verified proof"
+        },
+        {
+          "tag": "H3",
+          "text": "Build your profile"
+        },
+        {
+          "tag": "H3",
+          "text": "Get credentials verified"
+        },
+        {
+          "tag": "H3",
+          "text": "Share anywhere"
+        }
+      ]
+    },
+    {
+      "page": "/",
+      "viewport": "mobile_390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "horizontalOverflow": false,
+      "scrollHeight": 4212,
+      "imgsMissingAlt": 0,
+      "buttonsWithoutLabel": [
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition"
+      ],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Own YourStudent Identity"
+        },
+        {
+          "tag": "H2",
+          "text": "Identity built for how students actually work"
+        },
+        {
+          "tag": "H3",
+          "text": "Verifiable by design"
+        },
+        {
+          "tag": "H3",
+          "text": "One link, every credential"
+        },
+        {
+          "tag": "H3",
+          "text": "Portable across platforms"
+        },
+        {
+          "tag": "H3",
+          "text": "You hold the record"
+        },
+        {
+          "tag": "H3",
+          "text": "Tamper-evident history"
+        },
+        {
+          "tag": "H3",
+          "text": "Wallet ready"
+        },
+        {
+          "tag": "H2",
+          "text": "From profile to verified proof"
+        },
+        {
+          "tag": "H3",
+          "text": "Build your profile"
+        },
+        {
+          "tag": "H3",
+          "text": "Get credentials verified"
+        },
+        {
+          "tag": "H3",
+          "text": "Share anywhere"
+        }
+      ]
+    },
+    {
+      "page": "/",
+      "viewport": "tablet_768x1024",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "scrollHeight": 2906,
+      "imgsMissingAlt": 0,
+      "buttonsWithoutLabel": [
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition"
+      ],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Own YourStudent Identity"
+        },
+        {
+          "tag": "H2",
+          "text": "Identity built for how students actually work"
+        },
+        {
+          "tag": "H3",
+          "text": "Verifiable by design"
+        },
+        {
+          "tag": "H3",
+          "text": "One link, every credential"
+        },
+        {
+          "tag": "H3",
+          "text": "Portable across platforms"
+        },
+        {
+          "tag": "H3",
+          "text": "You hold the record"
+        },
+        {
+          "tag": "H3",
+          "text": "Tamper-evident history"
+        },
+        {
+          "tag": "H3",
+          "text": "Wallet ready"
+        },
+        {
+          "tag": "H2",
+          "text": "From profile to verified proof"
+        },
+        {
+          "tag": "H3",
+          "text": "Build your profile"
+        },
+        {
+          "tag": "H3",
+          "text": "Get credentials verified"
+        },
+        {
+          "tag": "H3",
+          "text": "Share anywhere"
+        }
+      ]
+    },
+    {
+      "page": "/",
+      "viewport": "laptop_1366x768",
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "horizontalOverflow": false,
+      "scrollHeight": 2341,
+      "imgsMissingAlt": 0,
+      "buttonsWithoutLabel": [
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition"
+      ],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Own YourStudent Identity"
+        },
+        {
+          "tag": "H2",
+          "text": "Identity built for how students actually work"
+        },
+        {
+          "tag": "H3",
+          "text": "Verifiable by design"
+        },
+        {
+          "tag": "H3",
+          "text": "One link, every credential"
+        },
+        {
+          "tag": "H3",
+          "text": "Portable across platforms"
+        },
+        {
+          "tag": "H3",
+          "text": "You hold the record"
+        },
+        {
+          "tag": "H3",
+          "text": "Tamper-evident history"
+        },
+        {
+          "tag": "H3",
+          "text": "Wallet ready"
+        },
+        {
+          "tag": "H2",
+          "text": "From profile to verified proof"
+        },
+        {
+          "tag": "H3",
+          "text": "Build your profile"
+        },
+        {
+          "tag": "H3",
+          "text": "Get credentials verified"
+        },
+        {
+          "tag": "H3",
+          "text": "Share anywhere"
+        }
+      ]
+    },
+    {
+      "page": "/",
+      "viewport": "desktop_1920x1080",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "horizontalOverflow": false,
+      "scrollHeight": 2341,
+      "imgsMissingAlt": 0,
+      "buttonsWithoutLabel": [
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition"
+      ],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Own YourStudent Identity"
+        },
+        {
+          "tag": "H2",
+          "text": "Identity built for how students actually work"
+        },
+        {
+          "tag": "H3",
+          "text": "Verifiable by design"
+        },
+        {
+          "tag": "H3",
+          "text": "One link, every credential"
+        },
+        {
+          "tag": "H3",
+          "text": "Portable across platforms"
+        },
+        {
+          "tag": "H3",
+          "text": "You hold the record"
+        },
+        {
+          "tag": "H3",
+          "text": "Tamper-evident history"
+        },
+        {
+          "tag": "H3",
+          "text": "Wallet ready"
+        },
+        {
+          "tag": "H2",
+          "text": "From profile to verified proof"
+        },
+        {
+          "tag": "H3",
+          "text": "Build your profile"
+        },
+        {
+          "tag": "H3",
+          "text": "Get credentials verified"
+        },
+        {
+          "tag": "H3",
+          "text": "Share anywhere"
+        }
+      ]
+    },
+    {
+      "page": "/create-profile",
+      "viewport": "mobile_390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "horizontalOverflow": false,
+      "scrollHeight": 3455,
+      "imgsMissingAlt": 0,
+      "buttonsWithoutLabel": [
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition",
+        "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition"
+      ],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Create Your CredChain Profile"
+        },
+        {
+          "tag": "H3",
+          "text": "Username"
+        },
+        {
+          "tag": "H3",
+          "text": "Basic Information"
+        },
+        {
+          "tag": "H3",
+          "text": "Skills"
+        },
+        {
+          "tag": "H3",
+          "text": "Projects"
+        },
+        {
+          "tag": "H3",
+          "text": "Achievements"
+        },
+        {
+          "tag": "H3",
+          "text": "Social Links"
+        }
+      ]
+    },
+    {
+      "page": "/dashboard",
+      "viewport": "mobile_390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "horizontalOverflow": false,
+      "scrollHeight": 2094,
+      "imgsMissingAlt": 0,
+      "buttonsWithoutLabel": [],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Alex, your identity is 100% ready."
+        },
+        {
+          "tag": "H3",
+          "text": "Profile Status"
+        },
+        {
+          "tag": "H3",
+          "text": "Projects"
+        },
+        {
+          "tag": "H4",
+          "text": "Audit Demo Project"
+        },
+        {
+          "tag": "H3",
+          "text": "Achievements"
+        },
+        {
+          "tag": "H3",
+          "text": "Quick Links"
+        }
+      ]
+    },
+    {
+      "page": "/admin",
+      "viewport": "mobile_390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "horizontalOverflow": false,
+      "scrollHeight": 844,
+      "imgsMissingAlt": 0,
+      "buttonsWithoutLabel": [],
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Access Denied"
+        }
+      ]
+    }
+  ],
+  "a11yChecks": [
+    {
+      "page": "/",
+      "viewport": "mobile_360x800",
+      "violationsCount": 1,
+      "passesCount": 22,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "description": "Ensure links have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+          "nodesCount": 3,
+          "sampleTargets": [
+            ".w-9.h-9[href=\"#\"]:nth-child(1)",
+            ".w-9.h-9[href=\"#\"]:nth-child(2)",
+            ".w-9.h-9[href=\"#\"]:nth-child(3)"
+          ],
+          "sampleHtml": [
+            "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition-colors hover:text-f",
+            "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition-colors hover:text-f"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "/",
+      "viewport": "desktop_1920x1080",
+      "violationsCount": 1,
+      "passesCount": 22,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "description": "Ensure links have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+          "nodesCount": 3,
+          "sampleTargets": [
+            ".w-9.h-9[href=\"#\"]:nth-child(1)",
+            ".w-9.h-9[href=\"#\"]:nth-child(2)",
+            ".w-9.h-9[href=\"#\"]:nth-child(3)"
+          ],
+          "sampleHtml": [
+            "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition-colors hover:text-f",
+            "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition-colors hover:text-f"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "/verify",
+      "viewport": "laptop_1366x768",
+      "violationsCount": 1,
+      "passesCount": 22,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "description": "Ensure links have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+          "nodesCount": 3,
+          "sampleTargets": [
+            ".border.w-9[href=\"#\"]:nth-child(1)",
+            ".border.w-9[href=\"#\"]:nth-child(2)",
+            ".border.w-9[href=\"#\"]:nth-child(3)"
+          ],
+          "sampleHtml": [
+            "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition-colors hover:text-f",
+            "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition-colors hover:text-f"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "/404",
+      "viewport": "laptop_1366x768",
+      "violationsCount": 0,
+      "passesCount": 17,
+      "incompleteCount": 1,
+      "violations": []
+    },
+    {
+      "page": "/create-profile",
+      "viewport": "laptop_1366x768",
+      "violationsCount": 1,
+      "passesCount": 22,
+      "incompleteCount": 0,
+      "violations": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "description": "Ensure links have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+          "nodesCount": 3,
+          "sampleTargets": [
+            ".h-9.w-9[href=\"#\"]:nth-child(1)",
+            ".h-9.w-9[href=\"#\"]:nth-child(2)",
+            ".h-9.w-9[href=\"#\"]:nth-child(3)"
+          ],
+          "sampleHtml": [
+            "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition-colors hover:text-f",
+            "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition-colors hover:text-f"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "/dashboard",
+      "viewport": "laptop_1366x768",
+      "violationsCount": 1,
+      "passesCount": 21,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodesCount": 1,
+          "sampleTargets": [
+            ".px-2\\.5"
+          ],
+          "sampleHtml": [
+            "<div class=\"inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors border-verified/30 bg-verif"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "/profile/edit",
+      "viewport": "laptop_1366x768",
+      "violationsCount": 1,
+      "passesCount": 24,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "label",
+          "impact": "critical",
+          "description": "Ensure every form element has a label",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label?application=playwright",
+          "nodesCount": 6,
+          "sampleTargets": [
+            "input[value=\"Audit Demo Project\"]",
+            ".p-4.sm\\:grid-cols-2.grid > .space-y-2:nth-child(2) > input[value=\"\"]",
+            "textarea[rows=\"2\"]"
+          ],
+          "sampleHtml": [
+            "<input class=\"flex h-11 w-full rou...\" value=\"Audit Demo Project\" style=\"\">",
+            "<input class=\"flex h-11 w-full rounded-xl border border-border-subtle bg-white/[0.03] px-4 py-2 text-sm text-foreground placeholder:text-mut"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "/u/audit_student",
+      "viewport": "laptop_1366x768",
+      "violationsCount": 1,
+      "passesCount": 22,
+      "incompleteCount": 1,
+      "violations": [
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "description": "Ensure links have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=playwright",
+          "nodesCount": 3,
+          "sampleTargets": [
+            ".w-9.border[href=\"#\"]:nth-child(1)",
+            ".w-9.border[href=\"#\"]:nth-child(2)",
+            ".w-9.border[href=\"#\"]:nth-child(3)"
+          ],
+          "sampleHtml": [
+            "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition-colors hover:text-f",
+            "<a href=\"#\" class=\"flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-muted transition-colors hover:text-f"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "/unauthorized",
+      "viewport": "laptop_1366x768",
+      "violationsCount": 0,
+      "passesCount": 21,
+      "incompleteCount": 1,
+      "violations": []
+    },
+    {
+      "page": "/admin",
+      "viewport": "laptop_1366x768",
+      "violationsCount": 0,
+      "passesCount": 21,
+      "incompleteCount": 1,
+      "violations": []
+    }
+  ],
+  "consoleAndNetworkErrors": [
+    {
+      "page": "http://127.0.0.1:3098/nonexistent-route-audit",
+      "type": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/nonexistent_student_999",
+      "type": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "page": "http://127.0.0.1:3098/",
+      "type": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "page": "http://127.0.0.1:3098/",
+      "type": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "page": "http://127.0.0.1:3098/",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/create-profile",
+      "type": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "page": "http://127.0.0.1:3098/create-profile",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/create-profile",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/create-profile",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/create-profile",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/create-profile",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/create-profile",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/create-profile",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/create-profile",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/create-profile",
+      "type": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "page": "http://127.0.0.1:3098/dashboard",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/dashboard",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/dashboard",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/dashboard",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/dashboard",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/dashboard",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/dashboard",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/dashboard",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/profile/edit",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/profile/edit",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/profile/edit",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/profile/edit",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/profile/edit",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/profile/edit",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/profile/edit",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/profile/edit",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Access to fetch at 'https://polygon-amoy.g.alchemy.com/v2/demo' from origin 'http://127.0.0.1:3098' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+    },
+    {
+      "page": "http://127.0.0.1:3098/u/audit_student",
+      "type": "console.error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    }
+  ]
+}

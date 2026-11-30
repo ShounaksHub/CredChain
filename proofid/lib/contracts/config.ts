@@ -6,8 +6,10 @@ import { type Abi } from "viem";
  * ⚠️  Replace with your actual deployed address if different.
  *     Run `npm run deploy:amoy` from the contracts project to deploy.
  */
-export const PROOFID_REGISTRY_ADDRESS =
-  "0x724e3F47ecB973d10386e1cb82EF2EFc112D0C23" as `0x${string}`;
+export const PROOFID_REGISTRY_ADDRESS = (
+  process.env.NEXT_PUBLIC_PROOFID_REGISTRY_ADDRESS ||
+  "0x724e3F47ecB973d10386e1cb82EF2EFc112D0C23"
+) as `0x${string}`;
 
 /**
  * ABI for ProofIDRegistry — extracted from the Hardhat compilation artifact.
@@ -107,6 +109,17 @@ export const proofIdRegistryAbi = [
     name: "VerificationRemoved",
     type: "event",
   },
+  {
+    anonymous: false,
+    inputs: [
+      { indexed: true, internalType: "address", name: "wallet", type: "address" },
+      { indexed: false, internalType: "bytes32", name: "previousVerifiedHash", type: "bytes32" },
+      { indexed: false, internalType: "bytes32", name: "newProfileHash", type: "bytes32" },
+      { indexed: false, internalType: "uint40", name: "invalidatedAt", type: "uint40" },
+    ],
+    name: "VerificationInvalidated",
+    type: "event",
+  },
 
   // ── Read functions ──────────────────────────────────────────────────
   {
@@ -144,6 +157,20 @@ export const proofIdRegistryAbi = [
     inputs: [{ internalType: "address", name: "wallet", type: "address" }],
     name: "getProfileHash",
     outputs: [{ internalType: "bytes32", name: "", type: "bytes32" }],
+    stateMutability: "view",
+    type: "function",
+  },
+  {
+    inputs: [{ internalType: "address", name: "wallet", type: "address" }],
+    name: "getVerifiedProfileHash",
+    outputs: [{ internalType: "bytes32", name: "", type: "bytes32" }],
+    stateMutability: "view",
+    type: "function",
+  },
+  {
+    inputs: [{ internalType: "address", name: "wallet", type: "address" }],
+    name: "isProfileVerified",
+    outputs: [{ internalType: "bool", name: "", type: "bool" }],
     stateMutability: "view",
     type: "function",
   },

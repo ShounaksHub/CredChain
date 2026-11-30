@@ -1,0 +1,23 @@
+sequenceDiagram
+  participant Recruiter as Recruiter Browser B
+  participant PublicPage as /u/[username]
+  participant API as /api/ipfs/resolve-username & /cat
+  participant Hook as useProfile()
+  participant Chain as Polygon Amoy (ProofIDRegistry)
+
+  Recruiter->>PublicPage: Navigate to /u/audit_student (no wallet)
+  PublicPage->>API: GET /api/ipfs/resolve-username?username=audit_student
+  alt Serverless wipe / no Pinata
+    API-->>PublicPage: 404 Not Found
+    PublicPage-->>Recruiter: "Profile Not Found"
+  else Mock DB present
+    API-->>PublicPage: 200 { cid, walletAddress }
+    PublicPage->>API: GET /api/ipfs/cat?cid=...
+    API-->>PublicPage: 200 { profile JSON }
+    PublicPage->>Hook: Read getProfile(walletAddress)
+    Hook->>Chain: eth_call getProfile(wallet)
+    Chain-->>Hook: Reverts ProfileDoesNotExist (totalProfiles=0)
+    Note over Hook: Fallback fabricates OnChainProfile:<br/>profileHash=0x123456..., isVerified=true,<br/>hardcodes isHashVerified=true!
+    Hook-->>PublicPage: Returns fabricated Verified profile
+    PublicPage-->>Recruiter: Displays green "Verified" even if JSON tampered!
+  end

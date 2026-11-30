@@ -1,0 +1,43 @@
+flowchart TB
+  subgraph Client["Browser Client (Next.js App Router + React 19)"]
+    UI["Pages: /, /create-profile, /dashboard, /profile/edit, /u/[username], /verify, /admin"]
+    Hooks["Hooks: useCreateProfile, useUpdateProfile, useAdminActions (MOCKED setTimeout)"]
+    ReadHook["useProfile() (Hardcodes isVerified=true & isHashVerified=true on fallback)"]
+    LS["Browser localStorage (mock_profile_*, mock_username_*, mock_cid_*)"]
+    MM["MetaMask Injected Provider (window.ethereum)"]
+  end
+
+  subgraph Server["Next.js Server / Vercel Runtime"]
+    API_UP["POST /api/ipfs/upload (verifySignature COMMENTED OUT)"]
+    API_RES["GET /api/ipfs/resolve-username & resolve-wallet"]
+    API_CAT["GET /api/ipfs/cat"]
+    API_AUTH["GET /api/auth/me & GET /api/admin/students"]
+    API_CS["GET /api/admin/chain-status (default http() -> rpc-amoy.polygon.technology)"]
+    MOCKDB["Local Ephemeral File: lib/ipfs/mock-db.json"]
+  end
+
+  subgraph External["External Services & Polygon Amoy"]
+    PINATA["Pinata IPFS API (only when PINATA_JWT set)"]
+    GW["Public IPFS Gateways (ipfs.io, cloudflare-ipfs, gateway.pinata.cloud)"]
+    RPC["Alchemy /demo (CORS FAIL) + Public Amoy RPCs"]
+    CONTRACT["ProofIDRegistry.sol (0x724e3F...C23, totalProfiles=0)"]
+  end
+
+  UI --> Hooks
+  UI --> ReadHook
+  Hooks -. "NO TX SENT (setTimeout fake hash)" .-> MM
+  Hooks --> API_UP
+  ReadHook --> LS
+  ReadHook --> API_RES
+  ReadHook --> API_CAT
+  ReadHook --> RPC
+  RPC --> CONTRACT
+  API_UP -->|"if no PINATA_JWT"| MOCKDB
+  API_UP -->|"if PINATA_JWT"| PINATA
+  API_RES --> MOCKDB
+  API_RES --> PINATA
+  API_CAT --> MOCKDB
+  API_CAT --> GW
+  API_AUTH --> MOCKDB
+  API_AUTH --> PINATA
+  API_CS -->|"fails on default RPC"| CONTRACT

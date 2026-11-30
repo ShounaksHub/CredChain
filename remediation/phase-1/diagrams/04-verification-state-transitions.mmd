@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> NoProfile
+  NoProfile --> NotVerified: "createProfile() [verifiedProfileHash = 0x0]"
+  NotVerified --> RegistryApproved: "verifyStudent() [onlyOwner: isVerified=true, verifiedProfileHash=profileHash]"
+  RegistryApproved --> NotVerified: "updateProfile() [emits VerificationInvalidated; clears verifiedProfileHash=0x0]"
+  RegistryApproved --> NotVerified: "removeVerification() [emits VerificationRemoved; clears verifiedProfileHash=0x0]"
+  NotVerified --> NotVerified: "Revert to historical hash [verifiedProfileHash remains 0x0 -> stays Not Verified]"

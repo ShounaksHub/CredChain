@@ -1,12 +1,20 @@
 import { createConfig, http, fallback } from "wagmi";
 import { injected } from "wagmi/connectors";
-import { targetChain } from "./chains";
+import { targetChain, TARGET_CHAIN_ID } from "./chains";
 
-/**
- * Wagmi config wired for the injected wallet (MetaMask browser extension).
- * Uses the `injected()` connector which connects directly to window.ethereum,
- * bypassing the MetaMask SDK multichain flow that can fail on localhost.
- */
+const customRpc = process.env.NEXT_PUBLIC_RPC_URL;
+
+const amoyTransports = [
+  ...(customRpc ? [http(customRpc, { retryCount: 2, timeout: 15000 })] : []),
+  http("https://polygon-amoy-bor-rpc.publicnode.com", { retryCount: 2, timeout: 15000 }),
+  http("https://polygon-amoy.drpc.org", { retryCount: 2, timeout: 15000 }),
+  http("https://rpc.ankr.com/polygon_amoy", { retryCount: 2, timeout: 15000 }),
+];
+
+const localTransports = [
+  http(customRpc || "http://127.0.0.1:8545", { retryCount: 1, timeout: 10000 }),
+];
+
 export const wagmiConfig = createConfig({
   chains: [targetChain],
   connectors: [
@@ -15,16 +23,9 @@ export const wagmiConfig = createConfig({
     }),
   ],
   transports: {
-    [targetChain.id]: fallback(
-      [
-        http("https://polygon-amoy.g.alchemy.com/v2/demo", { retryCount: 3, timeout: 20000 }),
-        http("https://rpc.ankr.com/polygon_amoy", { retryCount: 3, timeout: 20000 }),
-        http("https://polygon-amoy-bor-rpc.publicnode.com", { retryCount: 3, timeout: 20000 }),
-        http("https://polygon-amoy.drpc.org", { retryCount: 3, timeout: 20000 }),
-        http("https://polygon-amoy.blockpi.network/v1/rpc/public", { retryCount: 3, timeout: 20000 }),
-        http(targetChain.rpcUrls.default.http[0], { retryCount: 3, timeout: 20000 }),
-      ],
-      { rank: false, retryCount: 5 }
+    [TARGET_CHAIN_ID]: fallback(
+      TARGET_CHAIN_ID === 31337 ? localTransports : amoyTransports,
+      { rank: false, retryCount: 2 }
     ),
   },
   multiInjectedProviderDiscovery: true,

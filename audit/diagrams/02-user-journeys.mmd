@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph Student["Student Journey"]
+    S1["Visit / & Connect MetaMask"] --> S2["Redirect /create-profile"]
+    S2 --> S3["Sign message & POST /api/ipfs/upload"]
+    S3 --> S4["Fake setTimeout tx (no on-chain write)"]
+    S4 --> S5["/dashboard (shows Verified: Yes falsely)"]
+    S5 --> S6["/profile/edit (sticky bar overlap, Upload photo stub)"]
+  end
+
+  subgraph Admin["University Admin Journey"]
+    A1["Visit /admin"] --> A2{"Auth Guard Race"}
+    A2 -->|"isCheckingAdmin=false before wallet loads"| A3["Kicked to /unauthorized (.env.local leaked)"]
+    A2 -->|"if bypassed"| A4["GET /api/admin/students (replayable sig)"]
+    A4 --> A5["Click Verify/Remove -> Fake setTimeout tx"]
+  end
+
+  subgraph Recruiter["Recruiter / Verifier Journey"]
+    R1["Open /u/username in Browser B"] --> R2{"mock-db.json or Pinata intact?"}
+    R2 -->|"After serverless wipe"| R3["Profile Not Found (Data Loss)"]
+    R2 -->|"Local mock present"| R4["Sees dummy hash 0x123456... & fake Verified"]
+    R4 --> R5["Click View Verification Details -> /verify"]
+    R5 --> R6["No query param -> 'No Profile Found: Connect your wallet'"]
+  end

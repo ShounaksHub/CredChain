@@ -1,13 +1,19 @@
-import { polygonAmoy } from "viem/chains";
+import { polygonAmoy, hardhat } from "viem/chains";
 import type { Chain } from "viem";
 
-/**
- * Polygon Amoy Testnet — the only chain this app expects wallets to be on.
- * Sourced from viem/chains, which already matches the required RPC and
- * explorer values, kept here as an explicit re-export so the rest of the
- * app has one place to import "the target chain" from.
- */
-export const targetChain: Chain = polygonAmoy;
+const envChainId = Number(process.env.NEXT_PUBLIC_CHAIN_ID || "80002");
+
+export const targetChain: Chain =
+  envChainId === 31337
+    ? {
+        ...hardhat,
+        rpcUrls: {
+          default: {
+            http: [process.env.NEXT_PUBLIC_RPC_URL || "http://127.0.0.1:8545"],
+          },
+        },
+      }
+    : polygonAmoy;
 
 export const SUPPORTED_CHAINS = [targetChain] as const;
 

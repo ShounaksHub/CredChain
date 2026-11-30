@@ -394,14 +394,114 @@ describe("ProofIDRegistry", () => {
       ).to.be.revertedWithCustomError(registry, "ProfileAlreadyExists");
     });
 
-    it("keeps verification status through profile updates", async () => {
+    it("invalidates verification when profile is updated and binds approval to profileHash", async () => {
       const { registry, owner, student } = await loadFixture(createdProfileFixture);
       await registry.connect(owner).verifyStudent(student.address);
+      expect(await registry.isProfileVerified(student.address)).to.equal(true);
+      expect(await registry.getVerifiedProfileHash(student.address)).to.equal(VALID_HASH);
 
-      await registry.connect(student).updateProfile(UPDATED_HASH, "Data Science", 2027);
+      await expect(registry.connect(student).updateProfile(UPDATED_HASH, "Data Science", 2027))
+        .to.emit(registry, "VerificationInvalidated")
+        .withArgs(student.address, VALID_HASH, UPDATED_HASH, anyValue);
 
       const profile = await registry.getProfile(student.address);
-      expect(profile.verified).to.equal(true);
+      expect(profile.verified).to.equal(false);
+      expect(await registry.isProfileVerified(student.address)).to.equal(false);
+      expect(await registry.getVerifiedProfileHash(student.address)).to.equal(ethers.ZeroHash);
+    });
+
+    it("does not restore verification when reverting to a historical profileHash", async () => {
+      const { registry, owner, student } = await loadFixture(createdProfileFixture);
+      await registry.connect(owner).verifyStudent(student.address);
+      await registry.connect(student).updateProfile(UPDATED_HASH, "Data Science", 2027);
+      expect((await registry.getProfile(student.address)).verified).to.equal(false);
+
+      // Revert to VALID_HASH
+      await registry.connect(student).updateProfile(VALID_HASH, VALID_DEPARTMENT, VALID_GRAD_YEAR);
+      const profile = await registry.getProfile(student.address);
+      expect(profile.verified).to.equal(false);
+      expect(await registry.getVerifiedProfileHash(student.address)).to.equal(ethers.ZeroHash);
+    });
+
+    it("allows administrator to re-verify an updated profile", async () => {
+      const { registry, owner, student } = await loadFixture(createdProfileFixture);
+      await registry.connect(owner).verifyStudent(student.address);
+      await registry.connect(student).updateProfile(UPDATED_HASH, "Data Science", 2027);
+      expect((await registry.getProfile(student.address)).verified).to.equal(false);
+
+      await expect(registry.connect(owner).verifyStudent(student.address))
+        .to.emit(registry, "StudentVerified")
+        .withArgs(student.address, owner.address, anyValue);
+
+      expect((await registry.getProfile(student.address)).verified).to.equal(true);
+      expect(await registry.getVerifiedProfileHash(student.address)).to.equal(UPDATED_HASH);
+    });
+
+    it("clears verifiedProfileHash on removeVerification and rejects stale approval", async () => {
+      const { registry, owner, student } = await loadFixture(createdProfileFixture);
+      await registry.connect(owner).verifyStudent(student.address);
+      await registry.connect(owner).removeVerification(student.address);
+
+      expect((await registry.getProfile(student.address)).verified).to.equal(false);
+      expect(await registry.isProfileVerified(student.address)).to.equal(false);
+      expect(await registry.getVerifiedProfileHash(student.address)).to.equal(ethers.ZeroHash);
+    });
+
+    it("maintains verification integrity across 1,000 seeded randomized state transitions", async () => {
+      const signers = await ethers.getSigners();
+      const ProofIDRegistryFactory = await ethers.getContractFactory("ProofIDRegistry");
+      const freshRegistry = (await ProofIDRegistryFactory.deploy(signers[0].address)) as unknown as ProofIDRegistry;
+      await freshRegistry.waitForDeployment();
+
+      const ownerSigner = signers[0];
+      const studentPool = signers.slice(1, 8);
+      const expectedApprovedHash = new Map<string, string>();
+
+      // Seeded deterministic PRNG (LCG)
+      let seed = 0x5eed1234;
+      const nextRand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed;
+      };
+
+      for (let step = 0; step < 1000; step++) {
+        const s = studentPool[nextRand() % studentPool.length];
+        const op = nextRand() % 4;
+        const exists = await freshRegistry.profileExists(s.address);
+
+        if (!exists || op === 0) {
+          if (!exists) {
+            const h = ethers.sha256(ethers.toUtf8Bytes(`init-${step}-${s.address}`));
+            await freshRegistry.connect(s).createProfile("Student", "University", "CS", 2026, h);
+            expectedApprovedHash.set(s.address, ethers.ZeroHash);
+          }
+        } else if (op === 1) {
+          // Student updates profile (occasionally reusing an older hash index)
+          const hIdx = nextRand() % 5;
+          const h = ethers.sha256(ethers.toUtf8Bytes(`ver-${hIdx}-${s.address}`));
+          await freshRegistry.connect(s).updateProfile(h, `Dept-${hIdx}`, 2025 + (hIdx % 5));
+          expectedApprovedHash.set(s.address, ethers.ZeroHash);
+        } else if (op === 2) {
+          // Owner verifies current version
+          await freshRegistry.connect(ownerSigner).verifyStudent(s.address);
+          const curHash = await freshRegistry.getProfileHash(s.address);
+          expectedApprovedHash.set(s.address, curHash);
+        } else {
+          // Owner revokes verification
+          await freshRegistry.connect(ownerSigner).removeVerification(s.address);
+          expectedApprovedHash.set(s.address, ethers.ZeroHash);
+        }
+
+        // Invariant check: verified must be true iff current profileHash == expectedApprovedHash
+        if (await freshRegistry.profileExists(s.address)) {
+          const p = await freshRegistry.getProfile(s.address);
+          const expected = expectedApprovedHash.get(s.address) ?? ethers.ZeroHash;
+          const shouldBeVerified = expected !== ethers.ZeroHash && p.profileHash === expected;
+          expect(p.verified).to.equal(shouldBeVerified);
+          expect(await freshRegistry.isProfileVerified(s.address)).to.equal(shouldBeVerified);
+          expect(await freshRegistry.getVerifiedProfileHash(s.address)).to.equal(expected);
+        }
+      }
     });
   });
 });

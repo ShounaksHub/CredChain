@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { WalletCard } from "@/components/dashboard/wallet-card";
+import { StudentCredentialsSection } from "@/components/dashboard/student-credentials-section";
 import { ProjectCard } from "@/components/shared/project-card";
 import { AchievementCard } from "@/components/shared/achievement-card";
 import { Skeleton } from "@/components/shared/loading-skeleton";
@@ -35,7 +36,13 @@ export default function DashboardPage() {
   const router = useRouter();
   const { isConnected, walletAddress } = useWallet();
   const { exists, isLoading: checkingExists } = useProfileExists();
-  const { profile, offChainData: offChain, isLoading: loadingProfile, isHashVerified } = useProfile();
+  const {
+    profile,
+    offChainData: offChain,
+    isLoading: loadingProfile,
+    isHashVerified,
+    verificationStatus,
+  } = useProfile();
 
   useEffect(() => {
     setMounted(true);
@@ -66,7 +73,7 @@ export default function DashboardPage() {
   const displayYear = profile?.graduationYear
     ? String(profile.graduationYear)
     : offChain?.graduationYear ?? "";
-  const isVerified = profile?.isVerified ?? false;
+  const isVerified = verificationStatus === "registry_approved";
 
   // Profile completion based on real data
   const completionChecks = [
@@ -94,7 +101,8 @@ export default function DashboardPage() {
     title: a.title,
     issuer: a.issuer,
     date: a.date,
-    verified: isVerified,
+    // Self-reported achievements are not individually attested by an institutional issuer
+    verified: false,
   }));
 
   // Stat cards derived from real data
@@ -160,6 +168,10 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         </motion.div>
+
+        <div className="mt-6">
+          <StudentCredentialsSection />
+        </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <div className="flex flex-col gap-6 lg:col-span-2">
@@ -257,10 +269,23 @@ export default function DashboardPage() {
                           <ShieldCheck className="h-3.5 w-3.5 text-primary-2" />
                           <span className="text-muted">Verified:</span>
                           <Badge
-                            variant={isVerified ? "verified" : "muted"}
+                            variant={
+                              verificationStatus === "registry_approved"
+                                ? "verified"
+                                : verificationStatus === "integrity_failed" ||
+                                    verificationStatus === "unavailable"
+                                  ? "warn"
+                                  : "muted"
+                            }
                             className="text-[10px]"
                           >
-                            {isVerified ? "Verified" : "Not Verified"}
+                            {verificationStatus === "registry_approved"
+                              ? "Registry Approved"
+                              : verificationStatus === "integrity_failed"
+                                ? "Integrity Failed"
+                                : verificationStatus === "unavailable"
+                                  ? "Verification Unavailable"
+                                  : "Not Verified"}
                           </Badge>
                         </div>
                         <div className="flex items-center gap-2 text-xs flex-wrap">
@@ -272,12 +297,12 @@ export default function DashboardPage() {
                           </span>
                           {isHashVerified === true && (
                             <Badge variant="verified" className="text-[9px] bg-verified/15 text-verified border-verified/30 py-0 px-1.5">
-                              Verified
+                              Hash Matches
                             </Badge>
                           )}
                           {isHashVerified === false && (
                             <Badge variant="warn" className="text-[9px] bg-destructive/15 text-destructive border-destructive/30 py-0 px-1.5">
-                              Data Integrity Failed
+                              Integrity Failed
                             </Badge>
                           )}
                         </div>

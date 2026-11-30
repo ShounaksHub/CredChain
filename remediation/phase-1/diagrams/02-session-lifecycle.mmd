@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> Unauthenticated
+  Unauthenticated --> Authenticated: "POST /api/auth/verify (SIWE + atomic nonce)"
+  Authenticated --> Authenticated: "GET /api/auth/me (HttpOnly cookie -> 200)"
+  Authenticated --> Rotated: "Re-login or wallet switch (deletes old sid)"
+  Rotated --> Authenticated: "New sid issued"
+  Authenticated --> Invalidated: "POST /api/auth/logout or TTL expired (24h)"
+  Invalidated --> Unauthenticated: "Cookie cleared; old sid -> 401"

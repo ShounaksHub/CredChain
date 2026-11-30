@@ -1,0 +1,147 @@
+{
+  "timestamp": "2026-11-30T11:00:31.773Z",
+  "results": [
+    {
+      "id": "SEC-HDR-01",
+      "name": "HTTP Security Headers & CSP evaluation",
+      "expected": "Strict CSP without unsafe-eval/unsafe-inline, X-Frame-Options, HSTS",
+      "actual": "CSP=default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https: wss:;; XFO=DENY",
+      "status": "CONFIRMED_WEAKNESS",
+      "evidence": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https: wss:;",
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload"
+      }
+    },
+    {
+      "id": "AUTH-ME-01",
+      "name": "/api/auth/me reveals admin wallet status without authentication",
+      "expected": "Require authenticated session or avoid unauthenticated admin enumeration",
+      "actual": "HTTP 200: {\"isAdmin\":true}",
+      "status": "CONFIRMED_WEAKNESS",
+      "evidence": {
+        "isAdmin": true
+      }
+    },
+    {
+      "id": "SEC-UPLOAD-01",
+      "name": "/api/ipfs/upload signature verification check (invalid signature)",
+      "expected": "HTTP 401 Unauthorized: Invalid signature",
+      "actual": "HTTP 200: {\"cid\":\"QmMockIPFSGatewayHash28170321\"}",
+      "status": "CONFIRMED_VULNERABILITY",
+      "evidence": {
+        "status": 200,
+        "body": "{\"cid\":\"QmMockIPFSGatewayHash28170321\"}"
+      }
+    },
+    {
+      "id": "SEC-UPLOAD-02",
+      "name": "Username hijacking / cross-account overwrite in mock DB",
+      "expected": "Reject upload attempting to claim an existing username owned by another wallet",
+      "actual": "Overwrite HTTP 200; resolve-username now points to 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "status": "CONFIRMED_VULNERABILITY",
+      "evidence": {
+        "cid": "QmMockIPFSGatewayHash31490335",
+        "walletAddress": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+      }
+    },
+    {
+      "id": "AUTHZ-ADMIN-01",
+      "name": "/api/admin/students rejects missing auth headers",
+      "expected": "HTTP 401",
+      "actual": "HTTP 401",
+      "status": "PASS",
+      "evidence": {
+        "status": 401
+      }
+    },
+    {
+      "id": "AUTHZ-ADMIN-02",
+      "name": "/api/admin/students rejects valid signature from non-admin wallet",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "status": "PASS",
+      "evidence": {
+        "status": 403
+      }
+    },
+    {
+      "id": "AUTH-REPLAY-01",
+      "name": "Signed admin auth token replay within 5-minute validity window",
+      "expected": "Single-use nonce prevents replaying captured signature",
+      "actual": "First request HTTP 200; Replay request HTTP 200",
+      "status": "CONFIRMED_VULNERABILITY",
+      "evidence": {
+        "firstStatus": 200,
+        "replayStatus": 200
+      }
+    },
+    {
+      "id": "SEC-RL-01",
+      "name": "Rate limiter bypassable via client-supplied x-forwarded-for header",
+      "expected": "Rate limit enforced regardless of spoofed x-forwarded-for",
+      "actual": "7 requests with rotating x-forwarded-for returned statuses: 200, 200, 200, 200, 200, 200, 200",
+      "status": "CONFIRMED_VULNERABILITY",
+      "evidence": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "API-CHAIN-01",
+      "name": "/api/admin/chain-status behavior on invalid wallet and default Amoy RPC",
+      "expected": "400 on invalid wallet; reliable RPC read",
+      "actual": "Invalid=400; Valid=200 body={\"isVerified\":null,\"error\":\"HTTP request failed.\\n\\nURL: https://rpc-amoy.polygon.technology/\\nRequest body: {\\\"method\\\":\\\"eth_call\\\",\\\"params\\\":[{\\\"data\\\":\\\"0x0f53a47000000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8\\\",\\\"to\\\":\\\"\"}",
+      "status": "CONFIRMED_WEAKNESS",
+      "evidence": {
+        "invalidStatus": 400,
+        "validBody": {
+          "isVerified": null,
+          "error": "HTTP request failed.\n\nURL: https://rpc-amoy.polygon.technology/\nRequest body: {\"method\":\"eth_call\",\"params\":[{\"data\":\"0x0f53a47000000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8\",\"to\":\""
+        }
+      }
+    },
+    {
+      "id": "SEC-XSS-01",
+      "name": "Profile input sanitization & Content-Type on /api/ipfs/cat",
+      "expected": "Reject or sanitize script tags; serve JSON content-type",
+      "actual": "Upload HTTP 200; cat Content-Type=application/json",
+      "status": "INFO",
+      "evidence": {
+        "uploadStatus": 200,
+        "cid": "QmMockIPFSGatewayHash28171712",
+        "contentType": "application/json"
+      }
+    },
+    {
+      "id": "SEC-INPUT-01",
+      "name": "/api/ipfs/cat path traversal / malformed CID rejection",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400",
+      "status": "PASS",
+      "evidence": {
+        "status": 400
+      }
+    },
+    {
+      "id": "API-IPFS-01",
+      "name": "Mock IPFS resolve-username & resolve-wallet roundtrip",
+      "expected": "HTTP 200 with matching CID",
+      "actual": "resolve-username=200, resolve-wallet=200",
+      "status": "PASS",
+      "evidence": {
+        "userStatus": 200,
+        "walletStatus": 200
+      }
+    }
+  ]
+}

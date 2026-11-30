@@ -60,36 +60,9 @@ export default function UnauthorizedPage() {
               <Wallet className="h-4 w-4 text-red-400 shrink-0" />
               <span className="text-muted">Connected Wallet:</span>
             </div>
-            
-            <div className="flex items-center gap-2 bg-black/40 rounded-lg p-2 border border-border-subtle w-full select-all font-mono text-xs text-red-300 break-all text-center justify-between">
-              <span className="flex-1 font-data text-center select-all">{walletAddress}</span>
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(walletAddress);
-                  alert("Wallet address copied to clipboard!");
-                }}
-                className="ml-2 p-1 hover:bg-white/10 rounded transition-colors text-muted hover:text-red-300"
-                title="Copy Address"
-              >
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M8 7v12a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-8a2 2 0 00-2 2zM8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h2" />
-                </svg>
-              </button>
-            </div>
 
-            <div className="text-[11px] text-muted-foreground mt-1 border-t border-red-500/10 pt-2 w-full text-left">
-              <p className="font-semibold text-foreground/80 mb-1">To enable Admin access:</p>
-              <ol className="list-decimal list-inside space-y-1">
-                <li>Copy the address above.</li>
-                <li>Open <code className="bg-white/5 px-1 rounded">.env.local</code> in your project.</li>
-                <li>Set <code className="bg-white/5 px-1 rounded text-red-300">ADMIN_WALLET={walletAddress}</code>.</li>
-              </ol>
+            <div className="flex items-center gap-2 bg-black/40 rounded-lg p-2 border border-border-subtle w-full font-mono text-xs text-red-300 break-all text-center justify-center">
+              <span className="font-data text-center">{walletAddress}</span>
             </div>
           </motion.div>
         )}

@@ -2,16 +2,8 @@
 
 import { useState, useEffect } from "react";
 
-/**
- * Resolves a username (e.g. "shounak") to a wallet address.
- *
- * Queries Pinata IPFS mapping.
- * Returns the wallet address or null if not found.
- */
 export function useResolveUsername(username: string) {
-  const [walletAddress, setWalletAddress] = useState<`0x${string}` | null>(
-    null
-  );
+  const [walletAddress, setWalletAddress] = useState<`0x${string}` | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isNotFound, setIsNotFound] = useState(false);
 
@@ -22,13 +14,18 @@ export function useResolveUsername(username: string) {
       return;
     }
 
+    let cancelled = false;
     setIsLoading(true);
-    fetch(`/api/ipfs/resolve-username?username=${username.toLowerCase()}`)
+
+    fetch(`/api/ipfs/resolve-username?username=${encodeURIComponent(username.toLowerCase())}`, {
+      cache: "no-store",
+    })
       .then((res) => {
         if (!res.ok) throw new Error("Not found");
         return res.json();
       })
       .then((data) => {
+        if (cancelled) return;
         if (data.walletAddress) {
           setWalletAddress(data.walletAddress as `0x${string}`);
           setIsNotFound(false);
@@ -38,29 +35,17 @@ export function useResolveUsername(username: string) {
         }
       })
       .catch(() => {
-        // HACKATHON FALLBACK: Check localStorage in case Vercel Lambda wiped the mock DB
-        if (typeof window !== "undefined") {
-          try {
-            const raw = localStorage.getItem(`mock_username_${username.toLowerCase()}`);
-            if (raw) {
-              const data = JSON.parse(raw);
-              if (data.walletAddress) {
-                setWalletAddress(data.walletAddress as `0x${string}`);
-                setIsNotFound(false);
-                return;
-              }
-            }
-          } catch (e) {
-            console.warn("Failed to read from localStorage", e);
-          }
-        }
-        
+        if (cancelled) return;
         setWalletAddress(null);
         setIsNotFound(true);
       })
       .finally(() => {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, [username]);
 
   return {

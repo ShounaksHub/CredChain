@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-11-30T11:07:54.449Z",
+  "results": [
+    {
+      "records": 100,
+      "fileSizeKB": 118.43,
+      "syncWriteMs": 2.38,
+      "syncReadAndLinearScanMs": 2.67,
+      "foundLastRecord": true
+    },
+    {
+      "records": 1000,
+      "fileSizeKB": 1187.18,
+      "syncWriteMs": 2.25,
+      "syncReadAndLinearScanMs": 8.58,
+      "foundLastRecord": true
+    },
+    {
+      "records": 5000,
+      "fileSizeKB": 5948.9,
+      "syncWriteMs": 8.06,
+      "syncReadAndLinearScanMs": 39.75,
+      "foundLastRecord": true
+    }
+  ]
+}

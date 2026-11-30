@@ -1,0 +1,72 @@
+{
+  "timestamp": "2026-11-30T11:59:07.225Z",
+  "contractAddr": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "steps": [
+    {
+      "id": "E2E-DEPLOY",
+      "name": "Deploy corrected ProofIDRegistry to local Hardhat node",
+      "status": "PASS",
+      "details": "Deployed at 0x5FbDB2315678afecb367f032d93F642f64180aa3"
+    },
+    {
+      "id": "E2E-01-CONNECT",
+      "name": "Student connects wallet and routes to /create-profile",
+      "status": "PASS",
+      "details": "http://127.0.0.1:3093/create-profile"
+    },
+    {
+      "id": "E2E-02-REJECT-TX",
+      "name": "Rejected MetaMask transaction keeps student on /create-profile safely",
+      "status": "PASS",
+      "details": "http://127.0.0.1:3093/create-profile"
+    },
+    {
+      "id": "E2E-03-CREATE-UNVERIFIED",
+      "name": "Real createProfile() tx confirms on Hardhat and dashboard shows Not Verified",
+      "status": "PASS",
+      "details": "Contains 'Not Verified': true"
+    },
+    {
+      "id": "E2E-04-ADMIN-AUTH",
+      "name": "Admin authenticates via SIWE and loads student table without auth race",
+      "status": "PASS",
+      "details": "Alex E2E visible in admin table"
+    },
+    {
+      "id": "E2E-05-ADMIN-VERIFY-TX",
+      "name": "Admin verifyStudent() real Hardhat tx confirms",
+      "status": "PASS",
+      "details": "Student verified on-chain"
+    },
+    {
+      "id": "E2E-06-APPROVED-STATE",
+      "name": "Public profile shows Registry Approved, Hash Matches, and Self-reported achievement",
+      "status": "PASS",
+      "details": "Verified state + self-reported label confirmed"
+    },
+    {
+      "id": "E2E-07-EDIT-INVALIDATES",
+      "name": "Updating verified profile invalidates prior on-chain verification",
+      "status": "PASS",
+      "details": "Verification invalidated on-chain after updateProfile()"
+    },
+    {
+      "id": "E2E-08-RECRUITER-VERIFY",
+      "name": "Unauthenticated recruiter verifies updated profile via /verify?wallet=",
+      "status": "PASS",
+      "details": "Recruiter sees Registry Approved without connecting a wallet"
+    },
+    {
+      "id": "E2E-09-TAMPER-DETECTED",
+      "name": "Tampered off-chain content triggers Integrity Failed instead of Verified",
+      "status": "PASS",
+      "details": "Integrity Failed detected on /verify"
+    },
+    {
+      "id": "E2E-10-LOGOUT",
+      "name": "Disconnect invalidates server SIWE session cookie",
+      "status": "PASS",
+      "details": "GET /api/auth/me after logout -> 401"
+    }
+  ]
+}

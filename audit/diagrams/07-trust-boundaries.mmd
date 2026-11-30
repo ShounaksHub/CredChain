@@ -1,0 +1,27 @@
+flowchart TB
+  subgraph Untrusted["Untrusted Zone (Public Internet / Client Browser)"]
+    Visitor["Recruiter / Public Visitor"]
+    Attacker["Unauthenticated Attacker"]
+    StudentBrowser["Student Browser + localStorage + Window.ethereum"]
+  end
+
+  subgraph TB1["Trust Boundary 1: Client <-> Next.js API"]
+    APIRoutes["Next.js App Router API (/api/ipfs/*, /api/auth/me, /api/admin/*)"]
+  end
+
+  subgraph TB2["Trust Boundary 2: Server <-> Off-Chain Storage"]
+    Storage["mock-db.json / Pinata IPFS"]
+  end
+
+  subgraph TB3["Trust Boundary 3: Wallets <-> Blockchain"]
+    OwnerKey["Single EOA Contract Owner (ADMIN_WALLET)"]
+    Contract["ProofIDRegistry.sol"]
+  end
+
+  Attacker -->|"Bypasses sig check on /upload (SEC-001)"| APIRoutes
+  Attacker -->|"Spoofs x-forwarded-for (SEC-003)"| APIRoutes
+  Attacker -->|"Replays admin sig within 5m (SEC-002)"| APIRoutes
+  StudentBrowser -->|"Tampers localStorage (not detected)"| StudentBrowser
+  APIRoutes --> Storage
+  OwnerKey -->|"Unscoped global verify/revoke (SC-003)"| Contract
+  StudentBrowser -. "Can mutate profileHash after verify (SC-001)" .-> Contract

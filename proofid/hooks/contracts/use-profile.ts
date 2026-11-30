@@ -5,26 +5,37 @@ import { proofIdRegistryConfig } from "@/lib/contracts/config";
 import type { OnChainProfile, OffChainProfileData } from "@/types/contracts";
 import type { Hex } from "viem";
 import { useState, useEffect, useCallback } from "react";
-import { fetchProfileFromIPFS } from "@/lib/ipfs/client";
+import { fetchProfileFromIPFS, verifyProfileIntegrity } from "@/lib/ipfs/client";
+
+export type VerificationStatus =
+  | "loading"
+  | "not_found"
+  | "unavailable"
+  | "integrity_failed"
+  | "registry_approved"
+  | "not_verified";
 
 /**
- * Reads the full on-chain profile and retrieves the off-chain data from IPFS.
- * Falls back to the connected wallet when no address is provided.
- *
- * NOTE: The on-chain contract layer is mocked for the hackathon due to Polygon
- * Amoy RPC rate-limits. Off-chain data is fetched from the local mock DB.
+ * Reads the authoritative on-chain profile from ProofIDRegistry and verifies
+ * off-chain storage content against the on-chain SHA-256 profileHash.
  */
 export function useProfile(walletAddress?: `0x${string}`) {
   const { address: connectedAddress } = useAccount();
   const targetAddress = walletAddress ?? connectedAddress;
 
-  const { data, isLoading: loadingContract, isError, error, refetch: refetchContract } = useReadContract({
+  const {
+    data,
+    isLoading: loadingContract,
+    isError: contractIsError,
+    error: contractError,
+    refetch: refetchContract,
+  } = useReadContract({
     ...proofIdRegistryConfig,
     functionName: "getProfile",
     args: targetAddress ? [targetAddress] : undefined,
     query: {
-      enabled: !!targetAddress,
-      retry: false,
+      enabled: Boolean(targetAddress),
+      retry: 1,
     },
   });
 
@@ -33,7 +44,6 @@ export function useProfile(walletAddress?: `0x${string}`) {
   const [ipfsError, setIpfsError] = useState<string | null>(null);
   const [isHashVerified, setIsHashVerified] = useState<boolean | null>(null);
 
-  // Parse the tuple returned by getProfile() into a typed object
   let profile: OnChainProfile | null = null;
 
   if (data) {
@@ -68,74 +78,124 @@ export function useProfile(walletAddress?: `0x${string}`) {
       profileHash,
       createdAt: Number(createdAt),
       updatedAt: Number(updatedAt),
-      isVerified: verified,
+      isVerified: Boolean(verified),
     };
   }
 
-  // Treat ProfileDoesNotExist as "no profile" rather than an error
-  let isProfileMissing =
-    isError &&
-    error?.message?.toLowerCase().includes("profiledoesnotexist");
+  const contractErrorMessage = contractError?.message?.toLowerCase() ?? "";
+  const isProfileMissing = Boolean(
+    targetAddress &&
+      contractIsError &&
+      contractErrorMessage.includes("profiledoesnotexist")
+  );
+  const isChainUnavailable = Boolean(
+    targetAddress && contractIsError && !isProfileMissing
+  );
 
-  // HACKATHON MOCK FOR PRESENTATION
-  if (!profile || isProfileMissing) {
-    if (offChainData) {
-      profile = {
-        walletAddress: targetAddress || "0x1234567890123456789012345678901234567890",
-        fullName: offChainData.fullName,
-        university: offChainData.university,
-        department: offChainData.department,
-        graduationYear: Number(offChainData.graduationYear),
-        profileHash: "0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
-        createdAt: Date.now() / 1000,
-        updatedAt: Date.now() / 1000,
-        isVerified: true,
-      };
-      isProfileMissing = false;
-    } else {
-      isProfileMissing = true;
+  const loadOffChain = useCallback(async (addr: string, expectedHash?: Hex) => {
+    setLoadingIPFS(true);
+    setIpfsError(null);
+    setIsHashVerified(null);
+
+    try {
+      const { profile: ipfsData } = await fetchProfileFromIPFS(addr);
+      setOffChainData(ipfsData);
+      if (expectedHash) {
+        const matches = await verifyProfileIntegrity(ipfsData, expectedHash);
+        setIsHashVerified(matches);
+      } else {
+        setIsHashVerified(null);
+      }
+    } catch (err) {
+      setOffChainData(null);
+      setIsHashVerified(null);
+      setIpfsError(err instanceof Error ? err.message : "Failed to load off-chain profile");
+    } finally {
+      setLoadingIPFS(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    if (!targetAddress) return;
+    if (!targetAddress) {
+      setOffChainData(null);
+      setIpfsError(null);
+      setIsHashVerified(null);
+      return;
+    }
+    if (loadingContract) return;
+    if (isProfileMissing || isChainUnavailable || !profile) {
+      setOffChainData(null);
+      setIsHashVerified(null);
+      return;
+    }
 
-    let isMounted = true;
+    let cancelled = false;
     setLoadingIPFS(true);
     setIpfsError(null);
 
     fetchProfileFromIPFS(targetAddress)
-      .then(({ profile: ipfsData }) => {
-        if (isMounted) {
-          setOffChainData(ipfsData);
-          setIsHashVerified(true);
-          setLoadingIPFS(false);
+      .then(async ({ profile: ipfsData }) => {
+        if (cancelled) return;
+        setOffChainData(ipfsData);
+        const matches = await verifyProfileIntegrity(ipfsData, profile!.profileHash);
+        if (!cancelled) {
+          setIsHashVerified(matches);
         }
       })
-      .catch(() => {
-        if (isMounted) {
-          setOffChainData(null);
-          setLoadingIPFS(false);
-        }
+      .catch((err) => {
+        if (cancelled) return;
+        setOffChainData(null);
+        setIsHashVerified(null);
+        setIpfsError(err instanceof Error ? err.message : "Failed to load off-chain profile");
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingIPFS(false);
       });
 
     return () => {
-      isMounted = false;
+      cancelled = true;
     };
-  }, [targetAddress]);
+  }, [targetAddress, loadingContract, isProfileMissing, isChainUnavailable, profile?.profileHash]);
 
   const refetch = useCallback(async () => {
-    refetchContract();
-  }, [refetchContract]);
+    const res = await refetchContract();
+    const tuple = res.data as
+      | [`0x${string}`, string, string, string, number, Hex, number, number, boolean]
+      | undefined;
+    if (targetAddress && tuple?.[5]) {
+      await loadOffChain(targetAddress, tuple[5]);
+    }
+  }, [refetchContract, targetAddress, loadOffChain]);
+
+  const isLoading = Boolean(targetAddress && (loadingContract || loadingIPFS));
+
+  let verificationStatus: VerificationStatus = "not_found";
+  if (isLoading) {
+    verificationStatus = "loading";
+  } else if (isChainUnavailable) {
+    verificationStatus = "unavailable";
+  } else if (isProfileMissing || !profile) {
+    verificationStatus = "not_found";
+  } else if (isHashVerified === false) {
+    verificationStatus = "integrity_failed";
+  } else if (!offChainData && ipfsError) {
+    verificationStatus = "unavailable";
+  } else if (profile.isVerified && isHashVerified === true) {
+    verificationStatus = "registry_approved";
+  } else {
+    verificationStatus = "not_verified";
+  }
 
   return {
     profile,
     offChainData,
-    isLoading: loadingContract || loadingIPFS,
-    isError: false,
-    ipfsError: null,
+    isLoading,
+    isError: isChainUnavailable,
+    isChainUnavailable,
+    ipfsError,
     isProfileMissing,
-    isHashVerified: true,
+    isHashVerified,
+    verificationStatus,
     refetch,
   };
 }

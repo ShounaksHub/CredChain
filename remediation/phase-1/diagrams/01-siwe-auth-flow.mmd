@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant User as Wallet / Browser
+  participant AuthAPI as /api/auth/nonce & /verify
+  participant Store as Atomic Nonce & Session Store
+
+  User->>AuthAPI: GET /api/auth/nonce
+  AuthAPI->>Store: createNonceRecord(ttl=5m)
+  Store-->>AuthAPI: random 128-bit hex nonce
+  AuthAPI-->>User: { nonce, domain, uri, chainId, statement }
+  User->>User: Sign EIP-4361 SIWE message via MetaMask
+  User->>AuthAPI: POST /api/auth/verify { message, signature } (CSRF Origin checked)
+  AuthAPI->>AuthAPI: Validate domain, URI, chainId, timestamps, EIP-191 signature
+  AuthAPI->>Store: consumeNonceAtomic(nonce) [BEGIN IMMEDIATE DELETE]
+  alt Nonce already consumed / expired
+    Store-->>AuthAPI: false (0 rows changed)
+    AuthAPI-->>User: 401 Unauthorized
+  else Nonce valid
+    Store-->>AuthAPI: true (1 row deleted)
+    AuthAPI->>Store: Rotate old session & createSessionRecord(wallet, chainId)
+    AuthAPI-->>User: 200 OK + Set-Cookie: credchain_session (HttpOnly, SameSite=Lax)
+  end

@@ -1,54 +1,40 @@
 import { NextResponse } from "next/server";
-import { createPublicClient, http } from "viem";
-import { polygonAmoy } from "viem/chains";
 import { proofIdRegistryAbi, PROOFID_REGISTRY_ADDRESS } from "@/lib/contracts/config";
-import { rateLimit } from "@/utils/rate-limit";
+import { getServerRpcClient } from "@/lib/server/chain-admin";
+import { jsonError } from "@/lib/server/csrf";
+import { buildRateLimitHeaders, buildRateLimitKey, rateLimit } from "@/utils/rate-limit";
 import { validateZod, walletAddressSchema } from "@/utils/validation";
 
-/**
- * GET /api/admin/chain-status?wallet=0x...
- *
- * Reads the verification status of a student DIRECTLY from the smart contract.
- * Never uses cached values — always fetches fresh from chain via a public RPC.
- */
 export async function GET(request: Request) {
-  const ip = request.headers.get("x-forwarded-for") || "unknown";
-  const { success, limit, remaining, resetTime } = await rateLimit(`chain-status-${ip}`, "read");
-  const rlHeaders = {
-    "X-RateLimit-Limit": String(limit ?? 100),
-    "X-RateLimit-Remaining": String(remaining ?? 0),
-    "Retry-After": String(Math.max(0, Math.ceil(((resetTime ?? Date.now()) - Date.now()) / 1000))),
-  };
-
-  if (!success) {
-    return new NextResponse("Too many requests", { status: 429, headers: rlHeaders });
+  const rl = await rateLimit(buildRateLimitKey(request, "chain-status"), "read");
+  const rlHeaders = buildRateLimitHeaders(rl);
+  if (!rl.success) {
+    return jsonError("Too many requests", 429, rlHeaders);
   }
 
   const { searchParams } = new URL(request.url);
   const rawWallet = searchParams.get("wallet");
-
   if (!rawWallet) {
-    return new NextResponse("Missing wallet address", { status: 400, headers: rlHeaders });
+    return jsonError("Missing wallet address", 400, rlHeaders);
   }
 
   let wallet: string;
   try {
     wallet = validateZod(walletAddressSchema, rawWallet);
-  } catch (err: any) {
-    return new NextResponse(err.message, { status: 400, headers: rlHeaders });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Invalid wallet address";
+    return jsonError(msg, 400, rlHeaders);
   }
 
-  // Bail out early if the contract address is still the placeholder
-  if (PROOFID_REGISTRY_ADDRESS === "0xYOUR_DEPLOYED_CONTRACT_ADDRESS_HERE") {
-    return NextResponse.json({ isVerified: null, error: "Contract not deployed" }, { headers: rlHeaders });
+  if (!/^0x[a-fA-F0-9]{40}$/.test(PROOFID_REGISTRY_ADDRESS)) {
+    return NextResponse.json(
+      { isVerified: null, unavailable: true, error: "Contract address not configured" },
+      { status: 503, headers: rlHeaders }
+    );
   }
 
   try {
-    const client = createPublicClient({
-      chain: polygonAmoy,
-      transport: http(),
-    });
-
+    const client = getServerRpcClient();
     const result = await client.readContract({
       address: PROOFID_REGISTRY_ADDRESS,
       abi: proofIdRegistryAbi,
@@ -56,33 +42,37 @@ export async function GET(request: Request) {
       args: [wallet as `0x${string}`],
     });
 
-    // getProfile returns a tuple; index 8 is the `verified` bool
     const profileTuple = result as readonly [
-      `0x${string}`, // wallet_
-      string,        // fullName
-      string,        // university
-      string,        // department
-      number,        // graduationYear
-      `0x${string}`, // profileHash
-      number,        // createdAt
-      number,        // updatedAt
-      boolean,       // verified
+      `0x${string}`,
+      string,
+      string,
+      string,
+      number,
+      `0x${string}`,
+      number,
+      number,
+      boolean,
     ];
 
-    return NextResponse.json({
-      isVerified: profileTuple[8],
-      walletAddress: profileTuple[0],
-    }, { headers: rlHeaders });
-  } catch (err: any) {
-    const msg: string = err?.message ?? "";
-    // ProfileDoesNotExist is a known revert — treat as "no profile"
-    if (msg.toLowerCase().includes("profiledoesnotexist")) {
-      return NextResponse.json({ isVerified: null, profileMissing: true }, { headers: rlHeaders });
-    }
-    console.error("[chain-status] Error:", err);
     return NextResponse.json(
-      { isVerified: null, error: msg.slice(0, 200) },
-      { status: 200, headers: rlHeaders } // return 200 so the client can handle gracefully
+      {
+        isVerified: profileTuple[8],
+        walletAddress: profileTuple[0],
+        profileHash: profileTuple[5],
+      },
+      { headers: rlHeaders }
+    );
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message.toLowerCase() : "";
+    if (msg.includes("profiledoesnotexist")) {
+      return NextResponse.json(
+        { isVerified: false, profileMissing: true },
+        { headers: rlHeaders }
+      );
+    }
+    return NextResponse.json(
+      { isVerified: null, unavailable: true, error: "Blockchain RPC unavailable" },
+      { status: 503, headers: rlHeaders }
     );
   }
 }

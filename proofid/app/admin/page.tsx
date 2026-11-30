@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { useSignMessage } from "wagmi";
 import {
   ShieldCheck,
   ShieldOff,
@@ -155,11 +154,11 @@ function ActionModal({
     }
   }, [writeError]);
 
-  const handleAction = () => {
+  const handleAction = async () => {
     if (action === "verify") {
-      verifyStudent(student.walletAddress as `0x${string}`);
+      await verifyStudent(student.walletAddress as `0x${string}`);
     } else {
-      removeVerification(student.walletAddress as `0x${string}`);
+      await removeVerification(student.walletAddress as `0x${string}`);
     }
   };
 
@@ -463,30 +462,15 @@ function StudentRow({
 
 export default function AdminPage() {
   const router = useRouter();
-  const { isConnected, walletAddress } = useWallet();
-
-  const { signMessageAsync } = useSignMessage();
-
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
-
-  useEffect(() => {
-    if (!walletAddress) {
-      setIsCheckingAdmin(false);
-      return;
-    }
-    setIsCheckingAdmin(true);
-    fetch(`/api/auth/me?wallet=${walletAddress}`)
-      .then((res) => res.json())
-      .then((data) => {
-        setIsAdmin(data.isAdmin);
-        setIsCheckingAdmin(false);
-      })
-      .catch(() => {
-        setIsAdmin(false);
-        setIsCheckingAdmin(false);
-      });
-  }, [walletAddress]);
+  const {
+    isConnected,
+    walletAddress,
+    isAuthenticated,
+    isAdmin,
+    isCheckingAuth,
+    isAuthenticating,
+    signIn,
+  } = useWallet();
 
   const [mounted, setMounted] = useState(false);
   const [tab, setTab] = useState<Tab>("overview");
@@ -502,76 +486,47 @@ export default function AdminPage() {
     setMounted(true);
   }, []);
 
-  // Auth guard
+  // Auth guard — waits until mount, wallet connection, and SIWE session check finish
   useEffect(() => {
-    if (!mounted || isCheckingAdmin) return;
+    if (!mounted || isCheckingAuth) return;
     if (!isConnected) {
       router.push("/");
       return;
     }
-    if (!isAdmin) {
+    if (isAuthenticated && !isAdmin) {
       router.push("/unauthorized");
     }
-  }, [mounted, isConnected, isAdmin, isCheckingAdmin, router]);
+  }, [mounted, isConnected, isAuthenticated, isAdmin, isCheckingAuth, router]);
 
-  // ── Fetch all students from Pinata ──
+  // ── Fetch all students from authenticated admin API ──
   const fetchStudents = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      if (!walletAddress) throw new Error("Wallet not connected");
-
-      const timestamp = Date.now();
-      const message = `Login to CredChain\nWallet: ${walletAddress.toLowerCase()}\nTimestamp: ${timestamp}`;
-      const signature = await signMessageAsync({ message });
+      if (!walletAddress || !isAuthenticated || !isAdmin) {
+        setLoading(false);
+        return;
+      }
 
       const res = await fetch("/api/admin/students", {
-        headers: {
-          "x-wallet-address": walletAddress,
-          "x-signature": signature,
-          "x-timestamp": timestamp.toString(),
-        },
+        credentials: "include",
         cache: "no-store",
       });
       if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || "Failed to fetch students");
+        const errJson = await res.json().catch(() => null);
+        throw new Error(errJson?.error || "Failed to fetch students");
       }
       const { students: raw } = await res.json();
-
-      // HACKATHON FALLBACK: Inject mock profiles from localStorage so the admin can see locally created profiles
-      if (typeof window !== "undefined") {
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key?.startsWith("mock_username_")) {
-            try {
-              const mapData = JSON.parse(localStorage.getItem(key) || "{}");
-              if (mapData.walletAddress && mapData.cid) {
-                if (!raw.find((s: any) => s.walletAddress.toLowerCase() === mapData.walletAddress.toLowerCase())) {
-                  raw.push({
-                    cid: mapData.cid,
-                    walletAddress: mapData.walletAddress,
-                    username: key.replace("mock_username_", ""),
-                    pinnedAt: new Date().toISOString(),
-                    isLocalMock: true
-                  });
-                }
-              }
-            } catch (e) {
-              console.warn("Failed to parse local mock profile in admin", e);
-            }
-          }
-        }
-      }
 
       // For each student, fetch off-chain profile + on-chain status in parallel
       const enriched: StudentEntry[] = await Promise.all(
         (raw as StudentEntry[]).map(async (s) => {
           let entry: StudentEntry = { ...s };
 
-          // Fetch off-chain profile (IPFS)
           try {
-            const ipfsRes = await fetch(`/api/ipfs/cat?cid=${s.cid}`);
+            const ipfsRes = await fetch(`/api/ipfs/cat?cid=${encodeURIComponent(s.cid)}`, {
+              cache: "no-store",
+            });
             if (ipfsRes.ok) {
               const profile = await ipfsRes.json();
               entry.fullName = profile.fullName ?? profile.full_name ?? "";
@@ -580,36 +535,22 @@ export default function AdminPage() {
               entry.graduationYear = profile.graduationYear ?? "";
             }
           } catch {
-            // silently skip — data still shows from metadata
-            if ((s as any).isLocalMock) {
-               try {
-                 const localStr = localStorage.getItem(`mock_profile_${s.walletAddress.toLowerCase()}`);
-                 if (localStr) {
-                   const profile = JSON.parse(localStr);
-                   entry.fullName = profile.fullName ?? profile.full_name ?? "";
-                   entry.university = profile.university ?? "";
-                   entry.department = profile.department ?? "";
-                   entry.graduationYear = profile.graduationYear ?? "";
-                 }
-               } catch(e) {}
-            }
+            // off-chain metadata unavailable
           }
 
-          // Fetch on-chain verification status directly from contract
-          // We do this via a raw RPC call to avoid react hook rules
           try {
             const chainRes = await fetch(
-              `/api/admin/chain-status?wallet=${s.walletAddress}`,
+              `/api/admin/chain-status?wallet=${encodeURIComponent(s.walletAddress)}`,
               { cache: "no-store" }
             );
             if (chainRes.ok) {
               const { isVerified } = await chainRes.json();
               entry.isVerified = isVerified;
             } else {
-              entry.isVerified = (s as any).isLocalMock ? false : null;
+              entry.isVerified = null;
             }
           } catch {
-            entry.isVerified = (s as any).isLocalMock ? false : null;
+            entry.isVerified = null;
           }
 
           return entry;
@@ -622,13 +563,13 @@ export default function AdminPage() {
     } finally {
       setLoading(false);
     }
-  }, [walletAddress, signMessageAsync]);
+  }, [walletAddress, isAuthenticated, isAdmin]);
 
   useEffect(() => {
-    if (isAdmin) {
+    if (isAuthenticated && isAdmin) {
       fetchStudents();
     }
-  }, [isAdmin, fetchStudents, refreshKey]);
+  }, [isAuthenticated, isAdmin, fetchStudents, refreshKey]);
 
   // ── Stats ──
   const stats = useMemo(() => {
@@ -689,7 +630,45 @@ export default function AdminPage() {
     setRefreshKey((k) => k + 1);
   }, [modalStudent, handleRefreshSingle]);
 
-  if (!mounted || isCheckingAdmin || !isAdmin) {
+  if (!mounted || isCheckingAuth) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary-2" />
+      </div>
+    );
+  }
+
+  if (isConnected && !isAuthenticated) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center px-5 text-center">
+        <Card className="max-w-md w-full p-8">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/15 text-primary-2 mb-4">
+            <ShieldCheck className="h-6 w-6" />
+          </div>
+          <h1 className="font-display text-xl font-semibold">Admin Authentication</h1>
+          <p className="mt-2 text-sm text-muted">
+            Sign a one-time SIWE challenge with your wallet to verify administrator access.
+          </p>
+          <Button
+            className="mt-6 w-full"
+            onClick={() => signIn()}
+            disabled={isAuthenticating}
+          >
+            {isAuthenticating ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Signing In...
+              </>
+            ) : (
+              "Sign In with Ethereum"
+            )}
+          </Button>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary-2" />

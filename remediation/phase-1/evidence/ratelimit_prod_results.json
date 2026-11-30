@@ -1,0 +1,22 @@
+[
+  {
+    "id": "SEC-RL-01",
+    "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      429,
+      429,
+      429
+    ],
+    "pass": true
+  },
+  {
+    "id": "PROD-FAIL-CLOSED",
+    "nonceStatus": 429,
+    "uploadStatus": 401,
+    "pass": true
+  }
+]

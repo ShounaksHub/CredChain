@@ -1,0 +1,157 @@
+{
+  "timestamp": "2026-11-30T11:07:20.052Z",
+  "environment": {
+    "node": "v24.18.0",
+    "os": "win32",
+    "mode": "next start (production build, local loopback)"
+  },
+  "lighthouseRuns": [
+    {
+      "run": 1,
+      "url": "/",
+      "scores": {
+        "performance": 36,
+        "accessibility": 96,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 2104,
+        "lcpMs": 5496,
+        "cls": 0,
+        "tbtMs": 684,
+        "ttfbMs": 563,
+        "speedIndexMs": 2926,
+        "totalByteWeightKB": 446,
+        "networkRequests": 31
+      }
+    },
+    {
+      "run": 2,
+      "url": "/",
+      "scores": {
+        "performance": 32,
+        "accessibility": 96,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 2042,
+        "lcpMs": 5722,
+        "cls": 0,
+        "tbtMs": 1420,
+        "ttfbMs": 563,
+        "speedIndexMs": 2904,
+        "totalByteWeightKB": 446,
+        "networkRequests": 31
+      }
+    },
+    {
+      "run": 3,
+      "url": "/",
+      "scores": {
+        "performance": 29,
+        "accessibility": 96,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 2862,
+        "lcpMs": 6156,
+        "cls": 0,
+        "tbtMs": 1203,
+        "ttfbMs": 563,
+        "speedIndexMs": 3674,
+        "totalByteWeightKB": 446,
+        "networkRequests": 31
+      }
+    },
+    {
+      "run": 1,
+      "url": "/verify",
+      "scores": {
+        "performance": 0,
+        "accessibility": 96,
+        "bestPractices": 100,
+        "seo": 100
+      },
+      "metrics": {
+        "fcpMs": 2382,
+        "lcpMs": 5742,
+        "cls": 0,
+        "tbtMs": 0,
+        "ttfbMs": 563,
+        "speedIndexMs": 3060,
+        "totalByteWeightKB": 462,
+        "networkRequests": 36
+      }
+    }
+  ],
+  "bundle": {
+    "totalJsKB": 1447.7,
+    "totalCssKB": 54.56,
+    "chunkCount": 33,
+    "topChunks": [
+      {
+        "file": "3rxl-jt3pdxgx.js",
+        "kb": 222.21
+      },
+      {
+        "file": "1j1rwpnzipen_.js",
+        "kb": 146.8
+      },
+      {
+        "file": "1_ka41bh36w4x.js",
+        "kb": 131.34
+      },
+      {
+        "file": "0cz1d0mv5g_q7.js",
+        "kb": 109.96
+      },
+      {
+        "file": "098du7ta8ngvr.js",
+        "kb": 72.77
+      },
+      {
+        "file": "2b5ow7p5b9d8b.js",
+        "kb": 66.23
+      },
+      {
+        "file": "19c4xdvbmoolp.css",
+        "kb": 54.56
+      },
+      {
+        "file": "14mrh2-p_w84d.js",
+        "kb": 53.37
+      },
+      {
+        "file": "27jktro2p5rq9.js",
+        "kb": 43.37
+      },
+      {
+        "file": "052bvy2ka2cu5.js",
+        "kb": 42.02
+      },
+      {
+        "file": "3zqggx1jdt-se.js",
+        "kb": 41.08
+      },
+      {
+        "file": "1gjckwauk6olq.js",
+        "kb": 36.94
+      }
+    ]
+  },
+  "apiLatency": {
+    "/api/auth/me?wallet=0x70997970C51812dc3A010C7d01b50e0d17dc79C8": {
+      "minMs": 6.49,
+      "medianMs": 14.95,
+      "maxMs": 27.26
+    },
+    "/api/ipfs/resolve-username?username=nobody": {
+      "minMs": 5.54,
+      "medianMs": 16.05,
+      "maxMs": 24.04
+    }
+  }
+}

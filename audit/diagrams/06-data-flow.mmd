@@ -1,0 +1,14 @@
+flowchart LR
+  Input["Student Form Input (PII + Bio + Projects + Achievements + Socials)"]
+  LS["Browser localStorage (unencrypted JSON, volatile)"]
+  API["Next.js /api/ipfs/upload (Rate limit via spoofable XFF)"]
+  Mock["mock-db.json (local disk, un-locked sync I/O)"]
+  Pinata["Pinata IPFS (publicly readable via CID gateways)"]
+  Chain["ProofIDRegistry.sol (Storage + Public Events: fullName, university, department, year, wallet, hash)"]
+
+  Input -->|"Written client-side"| LS
+  Input -->|"HTTPS JSON"| API
+  API -->|"No PINATA_JWT"| Mock
+  API -->|"With PINATA_JWT"| Pinata
+  Input -. "Intended only (currently mocked)" .-> Chain
+  Chain -->|"Permanent public logs (no deletion)"| Public["Anyone with RPC access"]

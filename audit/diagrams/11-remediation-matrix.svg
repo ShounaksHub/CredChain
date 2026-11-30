@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="480" viewBox="0 0 880 480">
+  <rect width="880" height="480" rx="16" fill="#0d1117"/>
+  <text x="36" y="44" fill="#f1f5f9" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">Remediation Priority Matrix (Impact vs Complexity)</text>
+  <rect x="70" y="75" width="375" height="175" rx="10" fill="#450a0a" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="86" y="102" fill="#fca5a5" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">P0: High Impact / Low-Med Effort (Fix Immediately)</text>
+  <text x="86" y="128" fill="#fecaca" font-family="Consolas, monospace" font-size="12">• SEC-001: Re-enable verifySignature on /api/ipfs/upload</text>
+  <text x="86" y="150" fill="#fecaca" font-family="Consolas, monospace" font-size="12">• SC-001: Invalidate isVerified inside updateProfile()</text>
+  <text x="86" y="172" fill="#fecaca" font-family="Consolas, monospace" font-size="12">• FUNC-001: Remove setTimeout mocks &amp; fake isVerified=true</text>
+  <text x="86" y="194" fill="#fecaca" font-family="Consolas, monospace" font-size="12">• FUNC-002: Fix /admin auth guard race condition</text>
+  <text x="86" y="216" fill="#fecaca" font-family="Consolas, monospace" font-size="12">• SEC-002/003/004: Nonces, proxy IP RL, upgrade Next.js</text>
+
+  <rect x="465" y="75" width="375" height="175" rx="10" fill="#431407" stroke="#f97316" stroke-width="1.5"/>
+  <text x="481" y="102" fill="#fdba74" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">P1/P2: High Impact / High Effort (Architectural)</text>
+  <text x="481" y="128" fill="#fed7aa" font-family="Consolas, monospace" font-size="12">• SC-002: Issuer-signed W3C Verifiable Credentials / EAS</text>
+  <text x="481" y="150" fill="#fed7aa" font-family="Consolas, monospace" font-size="12">• DATA-001: Persistent DB + durable IPFS pinning</text>
+  <text x="481" y="172" fill="#fed7aa" font-family="Consolas, monospace" font-size="12">• DATA-002: Remove plaintext PII from chain/events</text>
+  <text x="481" y="194" fill="#fed7aa" font-family="Consolas, monospace" font-size="12">• SC-003: Multi-university AccessControl + Multisig</text>
+  <text x="481" y="216" fill="#fed7aa" font-family="Consolas, monospace" font-size="12">• FUNC-003: Unauthenticated /verify?wallet= lookup</text>
+
+  <rect x="70" y="270" width="375" height="175" rx="10" fill="#172554" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="86" y="297" fill="#93c5fd" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">P3: Quick UX / A11y / DevOps Wins</text>
+  <text x="86" y="323" fill="#dbeafe" font-family="Consolas, monospace" font-size="12">• A11Y-001: htmlFor labels, footer aria-labels, contrast</text>
+  <text x="86" y="345" fill="#dbeafe" font-family="Consolas, monospace" font-size="12">• UI-001: Fix FeatureCard visibility, Sidebar active pill</text>
+  <text x="86" y="367" fill="#dbeafe" font-family="Consolas, monospace" font-size="12">• SEC-005: Remove .env.local leak on /unauthorized</text>
+  <text x="86" y="389" fill="#dbeafe" font-family="Consolas, monospace" font-size="12">• CODE-001: Fix ESLint 4 errors, real QR generator</text>
+  <text x="86" y="411" fill="#dbeafe" font-family="Consolas, monospace" font-size="12">• DEVOPS-001: Add GitHub CI, .env.example, /api/health</text>
+
+  <rect x="465" y="270" width="375" height="175" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+  <text x="481" y="297" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">P4: Performance &amp; Future Capabilities</text>
+  <text x="481" y="323" fill="#e2e8f0" font-family="Consolas, monospace" font-size="12">• PERF-001: Lazy Web3Provider, drop CORS-failing Alchemy</text>
+  <text x="481" y="345" fill="#e2e8f0" font-family="Consolas, monospace" font-size="12">• SEC-006: Nonce-based strict Content-Security-Policy</text>
+  <text x="481" y="367" fill="#e2e8f0" font-family="Consolas, monospace" font-size="12">• SC-004: String byte caps &amp; Revoked status enum</text>
+  <text x="481" y="389" fill="#e2e8f0" font-family="Consolas, monospace" font-size="12">• ARCH-002: Gasless ERC-4337/2771 or off-chain VCs</text>
+</svg>

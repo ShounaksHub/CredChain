@@ -35,17 +35,15 @@ import { useWallet } from "@/hooks/use-wallet";
 import { useNetwork } from "@/hooks/use-network";
 import { useProfile } from "@/hooks/contracts/use-profile";
 import { useUpdateProfile } from "@/hooks/contracts/use-update-profile";
-import { generateProfileHash, uploadProfileToIPFS } from "@/lib/ipfs/client";
+import { uploadProfileToIPFS } from "@/lib/ipfs/client";
 import { classifyContractError } from "@/utils/web3";
-import { useSignMessage } from "wagmi";
-import type { ProfileFormData, OffChainProfileData } from "@/types/contracts";
+import type { OffChainProfileData } from "@/types/contracts";
 
 export default function EditProfilePage() {
   const router = useRouter();
-  const { isConnected, walletAddress } = useWallet();
+  const { isConnected, walletAddress, ensureAuthenticated } = useWallet();
   const { isWrongNetwork } = useNetwork();
   const { profile, offChainData, isLoading, isProfileMissing, refetch } = useProfile();
-  const { signMessageAsync } = useSignMessage();
   const {
     updateProfile,
     isPending,
@@ -131,7 +129,7 @@ export default function EditProfilePage() {
       }
     }
 
-    if (profile && (offChainData || !isLoading)) {
+    if (profile && offChainData) {
       setInitialized(true);
     }
   }, [profile, offChainData, walletAddress, initialized, isLoading]);
@@ -278,16 +276,17 @@ export default function EditProfilePage() {
     setIsUploading(true);
 
     try {
-      const timestamp = Date.now();
-      const message = `Login to CredChain\nWallet: ${walletAddress.toLowerCase()}\nTimestamp: ${timestamp}`;
-      const signature = await signMessageAsync({ message });
+      const authed = await ensureAuthenticated();
+      if (!authed) {
+        setIsUploading(false);
+        return;
+      }
 
-      const { cid } = await uploadProfileToIPFS(walletAddress, updatedOffChain, signature, timestamp);
-      const newHash = await generateProfileHash(updatedOffChain);
+      const { hash: newHash } = await uploadProfileToIPFS(updatedOffChain);
 
       setIsUploading(false);
 
-      updateProfile({
+      await updateProfile({
         newProfileHash: newHash,
         newDepartment: department.trim(),
         newGraduationYear: yearNum,
@@ -296,7 +295,7 @@ export default function EditProfilePage() {
       setIsUploading(false);
       toast({
         title: "Upload Failed",
-        description: err.message || "Failed to upload updated profile data to IPFS.",
+        description: err.message || "Failed to upload updated profile data.",
       });
     }
   }
@@ -469,33 +468,33 @@ export default function EditProfilePage() {
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="name">
+                  <Label htmlFor="name" className="flex items-center gap-1.5">
                     Name
+                    <Lock className="h-3 w-3 text-muted" />
                   </Label>
                   <Input
                     id="name"
                     value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    disabled={isSubmitting}
-                    placeholder="Enter your full name"
+                    disabled
+                    className="opacity-60 bg-muted/50"
                   />
                   <p className="text-[11px] text-muted">
-                    Update your display name
+                    Immutable on-chain identity anchor
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="university">
+                  <Label htmlFor="university" className="flex items-center gap-1.5">
                     University
+                    <Lock className="h-3 w-3 text-muted" />
                   </Label>
                   <Input
                     id="university"
                     value={university}
-                    onChange={(e) => setUniversity(e.target.value)}
-                    disabled={isSubmitting}
-                    placeholder="Enter your university"
+                    disabled
+                    className="opacity-60 bg-muted/50"
                   />
                   <p className="text-[11px] text-muted">
-                    Update your university
+                    Immutable on-chain identity anchor
                   </p>
                 </div>
                 <div className="space-y-2">

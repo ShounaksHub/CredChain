@@ -17,10 +17,10 @@ export function WalletCard() {
   const { isConnected, isConnecting, connectWallet, walletAddress } = useWallet();
   const { address, formattedAddress } = useWalletAddress();
   const { chainId, networkName, isWrongNetwork } = useNetwork();
-  const { profile, offChainData: offChain } = useProfile();
+  const { profile, offChainData: offChain, verificationStatus } = useProfile();
 
   const displayUsername = offChain?.username ?? "";
-  const isVerified = profile?.isVerified ?? false;
+  const isVerified = verificationStatus === "registry_approved";
 
   function handleCopy() {
     if (!address) return;

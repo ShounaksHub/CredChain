@@ -1,0 +1,8 @@
+flowchart LR
+  Public["Public Visitor (No Session)"] -->|"GET /api/ipfs/resolve-*, /cat, /admin/chain-status"| ReadRoutes["Public Read APIs (Rate-limited)"]
+  Unauth["Unauthenticated Caller"] -->|"GET /api/auth/me, /api/admin/students, POST /api/ipfs/upload"| Reject401["401 Unauthorized"]
+  Student["Authenticated Student (HttpOnly SIWE Cookie)"] -->|"POST /api/ipfs/upload (own wallet, unique username)"| UploadOK["200 OK (Atomic Save)"]
+  Student -->|"POST /api/ipfs/upload (other walletAddress)"| Reject403["403 Forbidden"]
+  Student -->|"POST /api/ipfs/upload (claimed username)"| Reject409["409 Conflict"]
+  Student -->|"GET /api/admin/students"| Reject403
+  Admin["Authenticated Admin (ADMIN_WALLET == contract.owner())"] -->|"GET /api/admin/students"| AdminOK["200 OK"]

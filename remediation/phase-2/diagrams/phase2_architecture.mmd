@@ -1,0 +1,11 @@
+flowchart TD
+  Gov["Platform Governance (2-Step Admin)"] -->|Register / Suspend / Deactivate| InstReg["InstitutionRegistry.sol"]
+  InstAdmin["Institution Admin"] -->|Authorize Issuers & Signing Keys| InstReg
+  Issuer["Authorized Issuer"] -->|Sign W3C VC 2.0 (EdDSA/ES256)| KMS["InstitutionalKeyManager (Server Vault)"]
+  Issuer -->|Anchor Salted Commitment (Zero PII)| CredReg["CredentialRegistry.sol"]
+  CredReg -->|Checks Active Institution & Issuer| InstReg
+  KMS -->|Signed .vc.json / VC-JWT| DB[("SQLite WAL / PostgreSQL")]
+  Student["Student Holder"] -->|View / Export / Share Link| WalletUI["/dashboard & /credentials"]
+  Employer["Public Verifier (Wallet-Free)"] -->|Share Link / ID / File / CLI| Verifier["/verify & /api/verify"]
+  Verifier -->|Verify JWS Signature| KMS
+  Verifier -->|Verify Commitment & Live Status| CredReg

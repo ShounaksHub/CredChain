@@ -1,0 +1,12 @@
+stateDiagram-v2
+  [*] --> idle
+  idle --> preparing: "publicClient.simulateContract()"
+  preparing --> awaiting_wallet: "writeContractAsync(request)"
+  preparing --> failed: "Simulation revert / wrong chain / no RPC"
+  awaiting_wallet --> confirming: "Tx hash returned by wallet"
+  awaiting_wallet --> failed: "User rejected signature / account changed"
+  confirming --> confirmed: "useWaitForTransactionReceipt -> status === success (+ invalidateQueries)"
+  confirming --> reverted: "Receipt status === reverted"
+  confirmed --> [*]
+  reverted --> [*]
+  failed --> [*]

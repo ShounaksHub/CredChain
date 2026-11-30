@@ -1,55 +1,149 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  useAccount,
+  usePublicClient,
+  useWaitForTransactionReceipt,
+  useWriteContract,
+} from "wagmi";
 import type { Hex } from "viem";
+import { proofIdRegistryConfig } from "@/lib/contracts/config";
+import { TARGET_CHAIN_ID } from "@/lib/web3/chains";
+import type { TxLifecycleState } from "./use-create-profile";
 
-/**
- * Handles the updateProfile() transaction lifecycle.
- * (MOCKED FOR HACKATHON DUE TO RPC OUTAGES)
- */
 export function useUpdateProfile() {
-  const [isPending, setIsPending] = useState(false);
-  const [isConfirming, setIsConfirming] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [txHash, setTxHash] = useState<string | undefined>(undefined);
-  const [writeError, setWriteError] = useState<Error | null>(null);
+  const { address, chainId } = useAccount();
+  const publicClient = usePublicClient();
+  const queryClient = useQueryClient();
+  const { writeContractAsync } = useWriteContract();
 
-  function reset() {
-    setIsPending(false);
-    setIsConfirming(false);
-    setIsSuccess(false);
+  const [txState, setTxState] = useState<TxLifecycleState>("idle");
+  const [txHash, setTxHash] = useState<`0x${string}` | undefined>(undefined);
+  const [writeError, setWriteError] = useState<Error | null>(null);
+  const submittedAddressRef = useRef<string | undefined>(undefined);
+
+  const {
+    data: receipt,
+    isLoading: isWaitingReceipt,
+    isSuccess: isReceiptSuccess,
+    isError: isReceiptError,
+    error: receiptError,
+  } = useWaitForTransactionReceipt({
+    hash: txHash,
+    query: {
+      enabled: Boolean(txHash),
+    },
+  });
+
+  useEffect(() => {
+    if (
+      submittedAddressRef.current &&
+      address &&
+      address.toLowerCase() !== submittedAddressRef.current.toLowerCase() &&
+      txState !== "idle" &&
+      txState !== "confirmed"
+    ) {
+      setTxState("failed");
+      setWriteError(new Error("Wallet account changed during pending transaction."));
+      setTxHash(undefined);
+    }
+  }, [address, txState]);
+
+  useEffect(() => {
+    if (!txHash) return;
+    if (isReceiptSuccess && receipt) {
+      if (receipt.status === "success") {
+        setTxState("confirmed");
+        queryClient.invalidateQueries();
+      } else {
+        setTxState("reverted");
+        setWriteError(new Error("Transaction reverted on-chain."));
+      }
+    } else if (isReceiptError && receiptError) {
+      setTxState("failed");
+      setWriteError(
+        receiptError instanceof Error ? receiptError : new Error("Transaction confirmation failed.")
+      );
+    }
+  }, [txHash, isReceiptSuccess, isReceiptError, receipt, receiptError]);
+
+  const reset = useCallback(() => {
+    setTxState("idle");
     setTxHash(undefined);
     setWriteError(null);
-  }
+    submittedAddressRef.current = undefined;
+  }, []);
 
-  function updateProfile(args: {
-    newProfileHash: Hex;
-    newDepartment: string;
-    newGraduationYear: number;
-  }) {
-    setIsPending(true);
-    
-    // Simulate MetaMask popup and user approval delay
-    setTimeout(() => {
-      setIsPending(false);
-      setTxHash("0x" + Array(64).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join(""));
-      setIsConfirming(true);
-      
-      // Simulate on-chain block mining delay
-      setTimeout(() => {
-        setIsConfirming(false);
-        setIsSuccess(true);
-      }, 2500);
-    }, 1200);
-  }
+  const updateProfile = useCallback(
+    async (args: {
+      newProfileHash: Hex;
+      newDepartment: string;
+      newGraduationYear: number;
+    }): Promise<boolean> => {
+      if (
+        txState === "preparing" ||
+        txState === "awaiting_wallet" ||
+        txState === "submitted" ||
+        txState === "confirming"
+      ) {
+        return false;
+      }
+
+      if (!address) {
+        setTxState("failed");
+        setWriteError(new Error("Wallet not connected."));
+        return false;
+      }
+
+      if (chainId !== TARGET_CHAIN_ID) {
+        setTxState("failed");
+        setWriteError(new Error("Wrong blockchain network. Please switch to the target network."));
+        return false;
+      }
+
+      if (!publicClient) {
+        setTxState("failed");
+        setWriteError(new Error("Blockchain RPC client unavailable."));
+        return false;
+      }
+
+      setWriteError(null);
+      setTxHash(undefined);
+      submittedAddressRef.current = address;
+      setTxState("preparing");
+
+      try {
+        const { request } = await publicClient.simulateContract({
+          ...proofIdRegistryConfig,
+          functionName: "updateProfile",
+          args: [args.newProfileHash, args.newDepartment, args.newGraduationYear],
+          account: address,
+        });
+
+        setTxState("awaiting_wallet");
+        const hash = await writeContractAsync(request);
+        setTxHash(hash);
+        setTxState("confirming");
+        return true;
+      } catch (err) {
+        setTxState("failed");
+        setWriteError(err instanceof Error ? err : new Error("Transaction failed."));
+        return false;
+      }
+    },
+    [address, chainId, publicClient, writeContractAsync, txState]
+  );
 
   return {
     updateProfile,
-    isPending,
-    isConfirming,
-    isSuccess,
+    txState,
+    isPending: txState === "preparing" || txState === "awaiting_wallet",
+    isConfirming: txState === "submitted" || txState === "confirming" || isWaitingReceipt,
+    isSuccess: txState === "confirmed",
     txHash,
-    receipt: isSuccess ? { status: "success" } : undefined,
+    receipt,
     writeError,
     reset,
   };

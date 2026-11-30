@@ -1,76 +1,72 @@
 import { NextResponse } from "next/server";
-import { rateLimit } from "@/utils/rate-limit";
-import { validateZod, usernameSchema } from "@/utils/validation";
+import { jsonError } from "@/lib/server/csrf";
+import { getLocalProfileByUsername, isLocalDbAllowed } from "@/lib/server/store";
+import { buildRateLimitHeaders, buildRateLimitKey, rateLimit } from "@/utils/rate-limit";
+import { usernameSchema, validateZod } from "@/utils/validation";
 
 export async function GET(request: Request) {
+  const rl = await rateLimit(buildRateLimitKey(request, "ipfs-resolve-username"), "read");
+  const rlHeaders = buildRateLimitHeaders(rl);
+  if (!rl.success) {
+    return jsonError("Too many requests", 429, rlHeaders);
+  }
+
+  const { searchParams } = new URL(request.url);
+  const rawUsername = searchParams.get("username");
+  if (!rawUsername) {
+    return jsonError("Missing username parameter", 400, rlHeaders);
+  }
+
+  let username: string;
   try {
-    const ip = request.headers.get("x-forwarded-for") || "unknown";
-    const { success, limit, remaining, resetTime } = await rateLimit(`ipfs-resolve-username-${ip}`, "read");
-    const rlHeaders = {
-      "X-RateLimit-Limit": String(limit ?? 100),
-      "X-RateLimit-Remaining": String(remaining ?? 0),
-      "Retry-After": String(Math.max(0, Math.ceil(((resetTime ?? Date.now()) - Date.now()) / 1000))),
-    };
+    username = validateZod(usernameSchema, rawUsername).toLowerCase();
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Invalid username";
+    return jsonError(msg, 400, rlHeaders);
+  }
 
-    if (!success) {
-      return new NextResponse("Too many requests", { status: 429, headers: rlHeaders });
+  const pinataJwt = process.env.PINATA_JWT;
+  if (!pinataJwt) {
+    if (!isLocalDbAllowed()) {
+      return jsonError("Storage service not configured for production", 503, rlHeaders);
     }
-
-    const { searchParams } = new URL(request.url);
-    const rawUsername = searchParams.get("username");
-
-    if (!rawUsername) {
-      return new NextResponse("Missing username parameter", { status: 400, headers: rlHeaders });
+    const match = getLocalProfileByUsername(username);
+    if (!match) {
+      return jsonError("Profile not found for username", 404, rlHeaders);
     }
+    return NextResponse.json(
+      { cid: match.cid, walletAddress: match.walletAddress },
+      { headers: rlHeaders }
+    );
+  }
 
-    let username: string;
-    try {
-      username = validateZod(usernameSchema, rawUsername);
-    } catch (err: any) {
-      return new NextResponse(err.message, { status: 400, headers: rlHeaders });
-    }
-
-    const pinataJwt = process.env.PINATA_JWT;
-    if (!pinataJwt) {
-      const { readMockDb } = await import("@/lib/ipfs/mock-helper");
-      const db = readMockDb();
-      const match = db.find((x) => x.username.toLowerCase() === username.toLowerCase());
-      if (!match) {
-        return new NextResponse("Profile not found for username", { status: 404, headers: rlHeaders });
-      }
-      return NextResponse.json({
-        cid: match.cid,
-        walletAddress: match.walletAddress,
-      }, { headers: rlHeaders });
-    }
-
-    // Query Pinata list API
-    const query = `status=pinned&metadata[keyvalues]={"username":{"value":"${username.toLowerCase()}","op":"eq"}}`;
+  try {
+    const query = `status=pinned&metadata[keyvalues]=${encodeURIComponent(
+      JSON.stringify({ username: { value: username, op: "eq" } })
+    )}`;
     const res = await fetch(`https://api.pinata.cloud/data/pinList?${query}`, {
-      headers: {
-        Authorization: `Bearer ${pinataJwt}`,
-      },
+      headers: { Authorization: `Bearer ${pinataJwt}` },
+      cache: "no-store",
     });
 
     if (!res.ok) {
-      return new NextResponse("Failed to query Pinata", { status: res.status, headers: rlHeaders });
+      return jsonError("Failed to query IPFS metadata", 502, rlHeaders);
     }
 
     const data = await res.json();
     if (!data.rows || data.rows.length === 0) {
-      return new NextResponse("Profile not found for username", { status: 404, headers: rlHeaders });
+      return jsonError("Profile not found for username", 404, rlHeaders);
     }
 
-    // Get the latest pin
     const pin = data.rows[0];
-    const cid = pin.ipfs_pin_hash;
-    const walletAddress = pin.metadata?.keyvalues?.walletAddress || "";
-
-    return NextResponse.json({
-      cid,
-      walletAddress,
-    }, { headers: rlHeaders });
-  } catch (error: any) {
-    return new NextResponse(error.message || "Internal Server Error", { status: 500 });
+    return NextResponse.json(
+      {
+        cid: pin.ipfs_pin_hash,
+        walletAddress: pin.metadata?.keyvalues?.walletAddress || "",
+      },
+      { headers: rlHeaders }
+    );
+  } catch {
+    return jsonError("Internal server error", 500, rlHeaders);
   }
 }

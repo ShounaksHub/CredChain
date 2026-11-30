@@ -23,9 +23,11 @@ import { useProfile } from "@/hooks/contracts/use-profile";
 
 const items = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/credentials", label: "Credentials", icon: Award },
+  { href: "/institution", label: "Institution Portal", icon: ShieldCheck },
+  { href: "/governance", label: "Governance", icon: Fingerprint },
   { href: "/profile/edit", label: "Profile", icon: User },
   { href: "/dashboard#projects", label: "Projects", icon: FolderGit2 },
-  { href: "/dashboard#achievements", label: "Achievements", icon: Award },
   { href: "/verify", label: "Verification", icon: ShieldCheck },
   { href: "/dashboard#settings", label: "Settings", icon: Settings },
 ];

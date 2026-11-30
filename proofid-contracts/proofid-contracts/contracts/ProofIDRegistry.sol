@@ -60,7 +60,8 @@ contract ProofIDRegistry is Ownable {
     ///      slot2: university (string, dynamic).
     ///      slot3: department (string, dynamic).
     ///      slot4: profileHash (bytes32).
-    ///      slot5: createdAt (uint40) + updatedAt (uint40) packed together.
+    ///      slot5: verifiedProfileHash (bytes32) — exact profileHash approved by owner.
+    ///      slot6: createdAt (uint40) + updatedAt (uint40) packed together.
     struct Student {
         address walletAddress;
         uint16 graduationYear;
@@ -70,6 +71,7 @@ contract ProofIDRegistry is Ownable {
         string university;
         string department;
         bytes32 profileHash;
+        bytes32 verifiedProfileHash;
         uint40 createdAt;
         uint40 updatedAt;
     }
@@ -107,6 +109,14 @@ contract ProofIDRegistry is Ownable {
 
     /// @notice Emitted when the contract owner removes a student's verification.
     event VerificationRemoved(address indexed wallet, address indexed remover, uint40 removedAt);
+
+    /// @notice Emitted when a verified profile is updated, invalidating prior approval.
+    event VerificationInvalidated(
+        address indexed wallet,
+        bytes32 previousVerifiedHash,
+        bytes32 newProfileHash,
+        uint40 invalidatedAt
+    );
 
     // ---------------------------------------------------------------------
     // Modifiers
@@ -159,6 +169,7 @@ contract ProofIDRegistry is Ownable {
             university: university,
             department: department,
             profileHash: profileHash,
+            verifiedProfileHash: bytes32(0),
             createdAt: timestamp,
             updatedAt: timestamp
         });
@@ -191,6 +202,13 @@ contract ProofIDRegistry is Ownable {
         Student storage student = _students[msg.sender];
         uint40 timestamp = uint40(block.timestamp);
 
+        if (student.isVerified || student.verifiedProfileHash != bytes32(0)) {
+            bytes32 previousVerifiedHash = student.verifiedProfileHash;
+            student.isVerified = false;
+            student.verifiedProfileHash = bytes32(0);
+            emit VerificationInvalidated(msg.sender, previousVerifiedHash, newProfileHash, timestamp);
+        }
+
         student.profileHash = newProfileHash;
         student.department = newDepartment;
         student.graduationYear = newGraduationYear;
@@ -199,14 +217,17 @@ contract ProofIDRegistry is Ownable {
         emit ProfileUpdated(msg.sender, newProfileHash, newDepartment, newGraduationYear, timestamp);
     }
 
-    /// @notice Marks a student's profile as verified.
+    /// @notice Marks a student's current profile version as verified.
     /// @dev Only callable by the contract owner (e.g. a university admin
-    ///      key or ProofID's verification service).
+    ///      key or ProofID's verification service). Binds verification to the
+    ///      current `profileHash` so later edits cannot inherit stale approval.
     /// @param wallet Address of the student to verify.
     function verifyStudent(address wallet) external onlyOwner {
-        if (!_students[wallet].exists) revert ProfileDoesNotExist(wallet);
+        Student storage student = _students[wallet];
+        if (!student.exists) revert ProfileDoesNotExist(wallet);
 
-        _students[wallet].isVerified = true;
+        student.isVerified = true;
+        student.verifiedProfileHash = student.profileHash;
 
         emit StudentVerified(wallet, msg.sender, uint40(block.timestamp));
     }
@@ -215,9 +236,11 @@ contract ProofIDRegistry is Ownable {
     /// @dev Only callable by the contract owner.
     /// @param wallet Address of the student whose verification is revoked.
     function removeVerification(address wallet) external onlyOwner {
-        if (!_students[wallet].exists) revert ProfileDoesNotExist(wallet);
+        Student storage student = _students[wallet];
+        if (!student.exists) revert ProfileDoesNotExist(wallet);
 
-        _students[wallet].isVerified = false;
+        student.isVerified = false;
+        student.verifiedProfileHash = bytes32(0);
 
         emit VerificationRemoved(wallet, msg.sender, uint40(block.timestamp));
     }
@@ -264,8 +287,21 @@ contract ProofIDRegistry is Ownable {
             student.profileHash,
             student.createdAt,
             student.updatedAt,
-            student.isVerified
+            _isCurrentlyVerified(student)
         );
+    }
+
+    /// @notice Returns whether a wallet exists and its current profileHash is verified.
+    function isProfileVerified(address wallet) external view returns (bool) {
+        Student storage student = _students[wallet];
+        if (!student.exists) return false;
+        return _isCurrentlyVerified(student);
+    }
+
+    /// @notice Returns the exact profileHash that was last approved for `wallet` (bytes32(0) if unverified).
+    function getVerifiedProfileHash(address wallet) external view returns (bytes32) {
+        if (!_students[wallet].exists) revert ProfileDoesNotExist(wallet);
+        return _students[wallet].verifiedProfileHash;
     }
 
     /// @notice Returns whether a wallet has created a profile.
@@ -286,6 +322,15 @@ contract ProofIDRegistry is Ownable {
     // ---------------------------------------------------------------------
     // Internal helpers
     // ---------------------------------------------------------------------
+
+    /// @dev Returns true only when verification is active and bound to the current profileHash.
+    function _isCurrentlyVerified(Student storage student) private view returns (bool) {
+        return (
+            student.isVerified &&
+            student.profileHash != bytes32(0) &&
+            student.verifiedProfileHash == student.profileHash
+        );
+    }
 
     /// @dev Validates the mutable-on-creation fields shared by profile
     ///      creation. Kept internal and reused to avoid duplicated logic.

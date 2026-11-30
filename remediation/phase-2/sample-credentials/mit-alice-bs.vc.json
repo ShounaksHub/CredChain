@@ -1,0 +1,42 @@
+{
+  "format": "application/vc+jwt",
+  "mediaType": "application/vc+jwt",
+  "jwt": "eyJhbGciOiJFZERTQSIsInR5cCI6InZjK2p3dCIsImtpZCI6ImtleV9taXQtZWR1XzEyZjc3YzdhYzc1MyJ9.eyJ2YyI6eyJAY29udGV4dCI6WyJodHRwczovL3d3dy53My5vcmcvbnMvY3JlZGVudGlhbHMvdjIiXSwiaWQiOiJ1cm46dXVpZDowMmUwZGQ0Mi1hZGI3LTQwNjItYjc5ZC1kNjAxMTZkYjdhNDAiLCJ0eXBlIjpbIlZlcmlmaWFibGVDcmVkZW50aWFsIiwiQWNhZGVtaWNDcmVkZW50aWFsIl0sImlzc3VlciI6eyJpZCI6ImRpZDp3ZWI6bWl0LmVkdSIsIm5hbWUiOiJNYXNzYWNodXNldHRzIEluc3RpdHV0ZSBvZiBUZWNobm9sb2d5In0sInZhbGlkRnJvbSI6IjIwMjYtMTEtMzBUMTM6NTk6NDkuMDAwWiIsImNyZWRlbnRpYWxTdWJqZWN0Ijp7ImlkIjoiZGlkOnBraDplaXAxNTU6MzEzMzc6MHg5OTY1NTA3ZDFhNTViY2MyNjk1YzU4YmExNmZiMzdkODE5YjBhNGRjIiwiaG9sZGVyV2FsbGV0IjoiMHg5OTY1NTA3ZDFhNTViY2MyNjk1YzU4YmExNmZiMzdkODE5YjBhNGRjIiwicmVjaXBpZW50TmFtZSI6IkFsaWNlIE1lcmNlciIsImRlZ3JlZVRpdGxlIjoiQmFjaGVsb3Igb2YgU2NpZW5jZSIsInByb2dyYW0iOiJDb21wdXRlciBTY2llbmNlICYgRW5naW5lZXJpbmciLCJncmFkdWF0aW9uWWVhciI6MjAyNiwiaG9ub3JzIjoiU3VtbWEgQ3VtIExhdWRlIn0sImV2aWRlbmNlIjpbeyJ0eXBlIjoiQmxvY2tjaGFpbkFuY2hvckNvbW1pdG1lbnQiLCJjcmVkZW50aWFsSWQiOiIweGFiMWYzOGUyMzdkMDI3NTRlYzAyNzNlMTA4ZjA0ZWVmZDVkMzRhZWEzNDY2ZmRlZjQ5YWNiODI1MDA2NWE3OWUiLCJpbnN0aXR1dGlvbklkIjoiMHgwNjc0MWY2NGQ4YzA4MDkyMTRmODVmNTFlMTY4ODcyYmY1YzU4MTE1NjI4MjU4NDY3ZTZlNTI2OTE0MjdjNjllIiwia2V5SWQiOiIweGU1ZTA1MmFkMWQ4YTU1ZjU3ODUxODc2ZTg5MTlkMzI4MTkwNGZkZDEzY2Q1MzRkZDVlM2QxOTg3YjU2ZDhiNWIiLCJjb21taXRtZW50U2FsdCI6IjB4NmI0YzdhNjM5YmYyMGUzMmQzODc1ZmJlNWMwMTg0NDc2OTI0ZDM1ZWY0MmMxOTI0NmMxMjJmNWRhYWMzZDU5NyIsImNvbW1pdG1lbnQiOiIweDFkNDczNmI0OGM4OWQ2NmEwNjA1NDZiZTRhNjEyZDQ0YTQ2MzYxMTQ2YzUwMGUwNDY1ODVlNzZmNzM3MDNmZTIiLCJwYXlsb2FkSGFzaCI6IjB4N2Q4NTkyODZmZTBhZTI4ZTBmODFmZDAxZTYwOWVjOGUwZjkxNDgxZjc4ZTllODhiZmUxOWU1Y2ZiMDliNDBhZSIsImNoYWluSWQiOjMxMzM3LCJjb250cmFjdEFkZHJlc3MiOiIweDlmRTQ2NzM2Njc5ZDJEOWE2NUYwOTkyRjIyNzJkRTlmM2M3ZmE2ZTAifV19LCJpc3MiOiJkaWQ6d2ViOm1pdC5lZHUiLCJzdWIiOiJkaWQ6cGtoOmVpcDE1NTozMTMzNzoweDk5NjU1MDdkMWE1NWJjYzI2OTVjNThiYTE2ZmIzN2Q4MTliMGE0ZGMiLCJqdGkiOiJ1cm46dXVpZDowMmUwZGQ0Mi1hZGI3LTQwNjItYjc5ZC1kNjAxMTZkYjdhNDAiLCJpYXQiOjE3OTYwNDcxODksIm5iZiI6MTc5NjA0NzE4OX0.vSWbNoTAuey37T94vvFhbXR8joo6hLWt6BFcvkaj1ZRYhVy3DJqIz869tUDVVHsAVGzuTNx7wBgXvMOthmsXAg",
+  "credential": {
+    "@context": [
+      "https://www.w3.org/ns/credentials/v2"
+    ],
+    "id": "urn:uuid:02e0dd42-adb7-4062-b79d-d60116db7a40",
+    "type": [
+      "VerifiableCredential",
+      "AcademicCredential"
+    ],
+    "issuer": {
+      "id": "did:web:mit.edu",
+      "name": "Massachusetts Institute of Technology"
+    },
+    "validFrom": "2026-11-30T13:59:49.000Z",
+    "credentialSubject": {
+      "id": "did:pkh:eip155:31337:0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+      "holderWallet": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+      "recipientName": "Alice Mercer",
+      "degreeTitle": "Bachelor of Science",
+      "program": "Computer Science & Engineering",
+      "graduationYear": 2026,
+      "honors": "Summa Cum Laude"
+    },
+    "evidence": [
+      {
+        "type": "BlockchainAnchorCommitment",
+        "credentialId": "0xab1f38e237d02754ec0273e108f04eefd5d34aea3466fdef49acb8250065a79e",
+        "institutionId": "0x06741f64d8c0809214f85f51e168872bf5c58115628258467e6e52691427c69e",
+        "keyId": "0xe5e052ad1d8a55f57851876e8919d3281904fdd13cd534dd5e3d1987b56d8b5b",
+        "commitmentSalt": "0x6b4c7a639bf20e32d3875fbe5c0184476924d35ef42c19246c122f5daac3d597",
+        "commitment": "0x1d4736b48c89d66a060546be4a612d44a46361146c500e046585e76f73703fe2",
+        "payloadHash": "0x7d859286fe0ae28e0f81fd01e609ec8e0f91481f78e9e88bfe19e5cfb09b40ae",
+        "chainId": 31337,
+        "contractAddress": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0"
+      }
+    ]
+  }
+}
