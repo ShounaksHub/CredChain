@@ -1,0 +1,64 @@
+<svg width="1100" height="230" viewBox="0 0 1100 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1100" height="230" rx="14" fill="#090c10" stroke="#ffffff" stroke-opacity="0.1"/>
+
+  <!-- Connecting paths -->
+  <path d="M196 115 H246" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M426 115 H476" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M656 115 H706" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M886 115 H936" stroke="#334155" stroke-width="2" stroke-dasharray="5 5"/>
+
+  <!-- Animated packets -->
+  <circle r="4.5" fill="#34d399">
+    <animateMotion dur="3.5s" repeatCount="indefinite" path="M196 115 L936 115"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="3.5s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="4.5" fill="#38bdf8">
+    <animateMotion dur="3.5s" begin="1.75s" repeatCount="indefinite" path="M196 115 L936 115"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="3.5s" begin="1.75s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Node 1: Governance -->
+  <g transform="translate(26, 52)">
+    <rect width="170" height="126" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="16" y="34" fill="#38bdf8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">1. GOVERNANCE</text>
+    <text x="16" y="58" fill="#f8fafc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">InstitutionRegistry</text>
+    <text x="16" y="80" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Registers universities</text>
+    <text x="16" y="98" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Cannot forge degrees</text>
+  </g>
+
+  <!-- Node 2: University -->
+  <g transform="translate(246, 52)">
+    <rect width="180" height="126" rx="12" fill="#0f172a" stroke="#a855f7" stroke-opacity="0.4"/>
+    <text x="16" y="34" fill="#c084fc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">2. UNIVERSITY ISSUER</text>
+    <text x="16" y="58" fill="#f8fafc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">W3C VC 2.0 Signer</text>
+    <text x="16" y="80" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">EdDSA / ES256 VC-JWT</text>
+    <text x="16" y="98" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Key rotation &amp; revocation</text>
+  </g>
+
+  <!-- Node 3: Blockchain Anchor -->
+  <g transform="translate(476, 52)">
+    <rect width="180" height="126" rx="12" fill="#0f172a" stroke="#10b981" stroke-opacity="0.45"/>
+    <text x="16" y="34" fill="#34d399" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">3. ON-CHAIN ANCHOR</text>
+    <text x="16" y="58" fill="#f8fafc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">CredentialRegistry</text>
+    <text x="16" y="80" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Salted keccak256 hash</text>
+    <text x="16" y="98" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Zero plaintext PII</text>
+  </g>
+
+  <!-- Node 4: Student Wallet -->
+  <g transform="translate(706, 52)">
+    <rect width="180" height="126" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.4"/>
+    <text x="16" y="34" fill="#fbbf24" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">4. STUDENT WALLET</text>
+    <text x="16" y="58" fill="#f8fafc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">Hold &amp; Share</text>
+    <text x="16" y="80" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Export .vc.json files</text>
+    <text x="16" y="98" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Revocable share links</text>
+  </g>
+
+  <!-- Node 5: Employer Verifier -->
+  <g transform="translate(936, 52)">
+    <rect width="140" height="126" rx="12" fill="#06221b" stroke="#10b981" stroke-opacity="0.8"/>
+    <text x="14" y="34" fill="#34d399" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">5. VERIFIER</text>
+    <text x="14" y="58" fill="#f8fafc" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">Wallet-Free</text>
+    <text x="14" y="80" fill="#a7f3d0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">Link / ID / File</text>
+    <text x="14" y="98" fill="#a7f3d0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11.5">+ Offline CLI</text>
+  </g>
+</svg>
