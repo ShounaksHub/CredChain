@@ -105,7 +105,7 @@ Open [http://localhost:3000](http://localhost:3000) (or jump straight to `/verif
 
 ## 🖥️ Offline CLI Verifier
 
-Employers and auditors can verify an exported `.vc.json` credential **100% offline** against a university's public JWK:
+Employers and auditors can check the signature and JWT time claims of an exported `.vc.json` credential offline against a trusted university public JWK. The CLI does not query the blockchain, verify the institution's current authorization, check revocation or replacement status, or compare the on-chain commitment. Use the online verifier for those checks; obtain the public key through a trusted channel.
 
 ```bash
 cd proofid
